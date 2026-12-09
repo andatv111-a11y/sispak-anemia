@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sistem Pakar Diagnosa Anemia — Metode Naïve Bayes</title>
 <style>
-/* ================= PALETTE (tetap sesuai referensi) ================= */
+/* ================= PALETTE ================= */
 :root{
 --bg:#070b16;
 --bg-grad:radial-gradient(1200px 600px at 80% -10%,rgba(139,92,246,.18),transparent),
@@ -336,7 +336,7 @@ tbody tr:hover{background:rgba(139,92,246,.07)}
 .tile{border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;background:color-mix(in srgb,var(--bg) 40%,transparent)}
 .tile b{display:block;font-size:1.5rem;margin-bottom:4px}
 .tile span{color:var(--muted);font-size:.76rem}
-/* ================= METODOLOGI ================= */
+/* ================= METODOLOGI & TABEL RULE ================= */
 .mth-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px}
 .mth-step{border:1px solid var(--border);border-radius:14px;padding:16px;background:color-mix(in srgb,var(--bg) 40%,transparent);transition:.3s;position:relative}
 .mth-step:hover{border-color:var(--purple);transform:translateY(-4px)}
@@ -350,13 +350,19 @@ tbody tr:hover{background:rgba(139,92,246,.07)}
 .term-card p{color:var(--muted);font-size:.83rem;line-height:1.6;margin:0}
 .term-card .ex{margin-top:9px;font-size:.78rem;color:var(--text);font-family:Consolas,monospace;background:var(--track);padding:7px 10px;border-radius:8px;word-break:break-word}
 .matrix-scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--border)}
-table.matrix{width:100%;border-collapse:collapse;font-size:.8rem;min-width:640px}
-table.matrix thead th{background:var(--grad);color:#fff;padding:10px 12px;font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;text-align:center}
-table.matrix thead th:first-child{text-align:left}
-table.matrix tbody td{padding:8px 12px;border-bottom:1px solid var(--border);text-align:center;font-family:Consolas,monospace}
-table.matrix tbody td:first-child{text-align:left;font-family:'Segoe UI',sans-serif}
+table.matrix{width:100%;border-collapse:collapse;font-size:.8rem;min-width:680px}
+table.matrix thead th{background:var(--grad);color:#fff;padding:11px 12px;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;text-align:center}
+table.matrix thead th:first-child,table.matrix thead th:nth-child(2){text-align:left}
+table.matrix tbody td{padding:9px 12px;border-bottom:1px solid var(--border);text-align:center;font-family:Consolas,monospace}
+table.matrix tbody td:first-child,table.matrix tbody td:nth-child(2){text-align:left;font-family:'Segoe UI',sans-serif}
 table.matrix tbody tr:hover{background:rgba(139,92,246,.07)}
-.lvl{display:inline-block;min-width:46px;padding:3px 8px;border-radius:7px;font-weight:700;font-size:.76rem}
+table.matrix tfoot td{padding:11px 12px;background:rgba(139,92,246,.12);font-weight:800;font-size:.8rem;border-top:2px solid var(--border);text-align:center}
+table.matrix tfoot td:first-child{text-align:left}
+.lvl{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:54px;padding:4px 9px;border-radius:7px;font-weight:700;font-size:.76rem}
+.lvl-hi{background:rgba(16,185,129,.22);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.lvl-md{background:rgba(59,130,246,.2);color:#60a5fa;border:1px solid rgba(59,130,246,.35)}
+.lvl-lo{background:rgba(148,163,184,.12);color:var(--muted)}
+.rule-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.7rem;font-weight:700;margin:1px 2px;font-family:Consolas,monospace}
 .mth-note{display:flex;gap:12px;align-items:flex-start;padding:15px 17px;border-radius:12px;background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.25);margin-top:16px}
 .mth-note .ic-svg{color:var(--purple);font-size:1.15rem;margin-top:2px}
 .mth-note p{color:var(--muted);font-size:.84rem;line-height:1.6;margin:0}
@@ -461,7 +467,7 @@ html{scroll-behavior:auto}
 </style>
 </head>
 <body>
-<!-- ============ SVG ICON SPRITE (offline, tanpa CDN) ============ -->
+<!-- ============ SVG ICON SPRITE ============ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.8C12 2.8 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.8 12 2.8Z"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></symbol>
@@ -536,6 +542,7 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <li><a href="#" data-view="diagnosa" onclick="goView('diagnosa');return false;"><svg class="ic-svg"><use href="#i-stetho"/></svg> Diagnosa</a></li>
 <li><a href="#" data-view="riwayat" onclick="goView('riwayat');return false;"><svg class="ic-svg"><use href="#i-history"/></svg> Riwayat</a></li>
 <li><a href="#" data-view="alat" onclick="goView('alat');return false;"><svg class="ic-svg"><use href="#i-vial"/></svg> Alat</a></li>
+<li><a href="#" onclick="goRuleLengkap();return false;"><svg class="ic-svg"><use href="#i-table"/></svg> Tabel Rule &amp; Bobot</a></li>
 <li><a href="#" onclick="goMetode();return false;"><svg class="ic-svg"><use href="#i-sigma"/></svg> Metode</a></li>
 </ul>
 <div class="nav-right">
@@ -551,10 +558,10 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <div>
 <div class="hero-badge"><span class="dot"></span> SISTEM PAKAR KESEHATAN v4.0</div>
 <h1>Diagnosa <span class="grad-text">Anemia</span> Cepat &amp; Akurat dengan <span class="grad-text">Naïve Bayes</span></h1>
-<p class="lead">Sistem pakar berbasis web yang menganalisis gejala pasien menggunakan metode probabilistik Naïve Bayes. Dilengkapi penjelasan medis lengkap, perhitungan transparan, dan laporan PDF profesional.</p>
+<p class="lead">Sistem pakar berbasis web yang menganalisis gejala pasien menggunakan metode probabilistik Naïve Bayes. Dilengkapi tabel rule pembobotan lengkap, perhitungan transparan, dan laporan PDF profesional.</p>
 <div class="hero-cta">
 <button class="btn" onclick="goView('diagnosa')"><svg class="ic-svg"><use href="#i-stetho"/></svg> Mulai Diagnosa</button>
-<button class="btn btn-ghost" onclick="goView('dashboard')"><svg class="ic-svg"><use href="#i-pie"/></svg> Lihat Dashboard</button>
+<button class="btn btn-ghost" onclick="goRuleLengkap()"><svg class="ic-svg"><use href="#i-table"/></svg> Tabel Rule &amp; Pembobotan</button>
 </div>
 </div>
 <div class="hero-visual">
@@ -730,12 +737,12 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <div class="term-card" style="--tc:var(--purple)">
 <h4><code>P(H)</code> Probabilitas Prior</h4>
 <p>Keyakinan awal terhadap suatu kategori <b>sebelum</b> gejala apa pun dilihat. Umumnya diambil dari prevalensi/proporsi kasus pada populasi atau data latih.</p>
-<div class="ex">P(Anemia Ringan) = 0.35</div>
+<div class="ex">P(PYK01) = P(PYK02) = P(PYK03) = 0.3333</div>
 </div>
 <div class="term-card" style="--tc:var(--blue)">
 <h4><code>P(X|H)</code> Likelihood</h4>
-<p>Peluang mengamati kumpulan gejala X <b>jika</b> pasien benar berada pada kategori H. Dihitung sebagai perkalian peluang tiap gejala terpilih.</p>
-<div class="ex">0.70 × 0.65 × 0.60 = 0.273</div>
+<p>Peluang mengamati kumpulan gejala X <b>jika</b> pasien benar berada pada kategori H. Dihitung sebagai perkalian bobot peluang tiap gejala terpilih.</p>
+<div class="ex">0.75 × 0.85 × 0.85 = 0.541875</div>
 </div>
 <div class="term-card" style="--tc:var(--pink)">
 <h4><code>P(X)</code> Evidence / Normalizer</h4>
@@ -787,7 +794,7 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <div class="mth-flow">
 <div class="mth-step"><div class="sn">1</div><b>Akuisisi Bukti</b><span>Gejala dicentang → membentuk himpunan X = {G01…G18}.</span></div>
 <div class="mth-step"><div class="sn">2</div><b>Ambil Prior</b><span>P(H) tiap penyakit (PYK01–PYK03) dibaca dari basis pengetahuan.</span></div>
-<div class="mth-step"><div class="sn">3</div><b>Hitung Likelihood</b><span>Π P(Gᵢ|H) sesuai matriks rule gejala pada penyakit.</span></div>
+<div class="mth-step"><div class="sn">3</div><b>Hitung Likelihood</b><span>Π P(Gᵢ|H) sesuai matriks rule &amp; pembobotan gejala.</span></div>
 <div class="mth-step"><div class="sn">4</div><b>Skor Penyakit</b><span>Skor = P(X|H) × P(H) untuk 3 penyakit.</span></div>
 <div class="mth-step"><div class="sn">5</div><b>Normalisasi</b><span>Bagi skor dengan P(X) → posterior (0 – 1 / %).</span></div>
 <div class="mth-step"><div class="sn">6</div><b>Aturan Bayes</b><span>Konversi nilai Bayes ke derajat kepastian (Tabel 4).</span></div>
@@ -797,17 +804,59 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <p><b>Hanya gejala terpilih yang dikalikan.</b> Sistem memakai model kejadian positif: gejala yang tidak dicentang dianggap “tidak dilaporkan”, sehingga tidak ikut menurunkan skor. Karena itu jumlah gejala sangat memengaruhi sebaran hasil.</p>
 </div>
 </div>
-<!-- 5. BASIS PENGETAHUAN -->
-<div class="panel reveal" style="margin-bottom:24px">
-<h3><span class="n"><svg class="ic-svg"><use href="#i-db"/></svg></span> Basis Pengetahuan: Prior, Data Rule &amp; Matriks Likelihood</h3>
-<p class="panel-desc">Parameter sesuai <b>Tabel 1, Tabel 2, Tabel 3 (Data Rule)</b>, dan <b>Tabel 4 (Aturan Bayes)</b> dari jurnal <i>Naftali Sulardi, dkk.</i></p>
+<!-- 5. BASIS PENGETAHUAN: TABEL RULE & PEMBOBOTAN LENGKAP -->
+<div class="panel reveal" style="margin-bottom:24px" id="mthRuleLengkap">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:10px">
+<h3 style="margin:0"><span class="n"><svg class="ic-svg"><use href="#i-db"/></svg></span> Basis Pengetahuan: Prior, Tabel Rule &amp; Pembobotan Lengkap</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn btn-sm btn-ghost" onclick="exportRuleCSV()"><svg class="ic-svg"><use href="#i-table"/></svg> Export Rule &amp; Bobot (.csv)</button>
+<button class="btn btn-sm btn-ghost" onclick="exportSumberTxt()"><svg class="ic-svg"><use href="#i-down"/></svg> Unduh Rule (.txt)</button>
+</div>
+</div>
+<p class="panel-desc">Parameter lengkap sesuai <b>Tabel 1, Tabel 2, Tabel 3 (Data Rule &amp; Pembobotan Likelihood)</b>, dan <b>Tabel 4 (Aturan Bayes)</b> dari jurnal <i>Naftali Sulardi, dkk.</i></p>
+
+<!-- Ringkasan Skema Pembobotan -->
+<div class="term-grid" style="margin-bottom:18px">
+<div class="term-card" style="--tc:var(--green)">
+<h4><code>0.85</code> Bobot Gejala Spesifik (✓ Khas)</h4>
+<p>Gejala yang <b>hanya aktif (✓) pada 1 jenis penyakit</b> dalam Data Rule Tabel 3 (pembeda utama penyakit).</p>
+<div class="ex">Contoh: G04, G05, G10–12, G18 (PYK01) · G06, G15, G17 (PYK02) · G08, G09 (PYK03)</div>
+</div>
+<div class="term-card" style="--tc:var(--blue)">
+<h4><code>0.75</code> Bobot Gejala Umum / Bersama (✓)</h4>
+<p>Gejala yang <b>aktif (✓) pada lebih dari 1 penyakit</b> dalam Data Rule Tabel 3 (gejala klinis bersama anemia).</p>
+<div class="ex">Contoh: G01, G02, G03, G07, G13, G14, G16</div>
+</div>
+<div class="term-card" style="--tc:var(--muted)">
+<h4><code>0.05</code> Bobot Non-Rule (— Smoothing)</h4>
+<p>Gejala yang <b>tidak termasuk rule (—)</b> pada penyakit tersebut. Diberi nilai <i>Laplace smoothing</i> agar perkalian tidak nol.</p>
+<div class="ex">Mencegah Zero-Frequency Problem pada Naïve Bayes</div>
+</div>
+</div>
+
+<!-- Distribusi Prior -->
 <div class="dist-list" id="mthPrior" style="margin-bottom:18px"></div>
+
+<!-- Filter Tabel Rule Lengkap -->
+<div class="tool-bar" style="margin-bottom:12px">
+<input type="text" id="mthRuleSearch" placeholder="🔍 Cari kode atau nama gejala (mis. G06, Kuku rapuh, PYK01)..." oninput="renderMetodeMatrix()">
+<select id="mthRuleFilter" onchange="renderMetodeMatrix()">
+<option value="all">Semua Gejala (18)</option>
+<option value="PYK01">Aktif di PYK01 — Anemia Aplastik (12)</option>
+<option value="PYK02">Aktif di PYK02 — Defisiensi Zat Besi (10)</option>
+<option value="PYK03">Aktif di PYK03 — Anemia Kronis (9)</option>
+<option value="spesifik">Hanya Gejala Spesifik / Pembeda (11)</option>
+</select>
+</div>
+
+<!-- Matriks Tabel Rule & Pembobotan Lengkap -->
 <div class="matrix-scroll"><table class="matrix" id="mthMatrix"></table></div>
-<h4 style="font-size:.95rem;color:var(--purple);margin:20px 0 10px">Tabel 4. Aturan Bayes (Interpretasi Nilai Probabilitas)</h4>
+
+<h4 style="font-size:.95rem;color:var(--purple);margin:22px 0 10px">Tabel 4. Aturan Bayes (Interpretasi Nilai Probabilitas)</h4>
 <div class="matrix-scroll"><table class="matrix" id="mthBayesRule"></table></div>
 <div class="mth-note">
 <svg class="ic-svg"><use href="#i-info"/></svg>
-<p><b>Kesesuaian Data Rule (Tabel 3):</b> Tanda centang (✓) pada Data Rule menunjukkan gejala yang berasosiasi langsung dengan penyakit terkait (likelihood tinggi), sedangkan gejala tanpa centang diberi nilai <i>Laplace smoothing</i> minimum agar perkalian probabilitas tetap berjalan tanpa menghasilkan nol (zero-frequency problem).</p>
+<p><b>Kesesuaian Data Rule &amp; Pembobotan (Tabel 3):</b> Tanda centang (<b>✓</b>) menunjukkan gejala aktif pada penyakit terkait dengan bobot likelihood <b>0.85</b> (gejala spesifik/khas) atau <b>0.75</b> (gejala bersama), sedangkan tanda strip (<b>—</b>) diberi bobot smoothing <b>0.05</b> agar seluruh hipotesis tetap dapat dihitung tanpa menghasilkan nol.</p>
 </div>
 </div>
 <!-- 6. CONTOH PERHITUNGAN MANUAL -->
@@ -824,9 +873,9 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <h3><span class="n"><svg class="ic-svg"><use href="#i-percent"/></svg></span> Simulator Bayes Interaktif</h3>
 <p class="panel-desc">Ubah nilai prior, likelihood, dan evidence untuk melihat langsung pengaruhnya terhadap probabilitas posterior. Alat bantu belajar mandiri.</p>
 <div class="form-grid">
-<div class="field"><label>Prior P(H)</label><input type="number" id="simPrior" min="0.001" max="1" step="0.01" value="0.35"><small>Keyakinan awal kategori (0 – 1)</small></div>
-<div class="field"><label>Likelihood P(X|H)</label><input type="number" id="simLike" min="0.0001" max="1" step="0.01" value="0.273"><small>Peluang gejala pada kategori (0 – 1)</small></div>
-<div class="field"><label>Evidence P(X)</label><input type="number" id="simEvid" min="0.0001" max="1" step="0.01" value="0.2296"><small>Total skor seluruh kategori</small></div>
+<div class="field"><label>Prior P(H)</label><input type="number" id="simPrior" min="0.001" max="1" step="0.01" value="0.3333"><small>Keyakinan awal kategori (0 – 1)</small></div>
+<div class="field"><label>Likelihood P(X|H)</label><input type="number" id="simLike" min="0.0001" max="1" step="0.01" value="0.541875"><small>Peluang gejala pada kategori (0 – 1)</small></div>
+<div class="field"><label>Evidence P(X)</label><input type="number" id="simEvid" min="0.0001" max="1" step="0.01" value="0.181875"><small>Total skor seluruh kategori</small></div>
 <div class="field"><label>&nbsp;</label><button class="btn" onclick="simBayes()"><svg class="ic-svg"><use href="#i-calc"/></svg> Hitung Posterior</button></div>
 </div>
 <div class="sim-out hidden" id="simOut"></div>
@@ -842,7 +891,7 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Hasil terukur:</b> keluaran berupa probabilitas, bukan sekadar ya/tidak.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Mudah diaudit:</b> seluruh langkah dapat ditampilkan seperti pada panel perhitungan.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Tahan noise:</b> gejala yang kurang relevan berpengaruh kecil.</span></li>
-<li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Mendukung multi-kelas:</b> empat derajat kondisi dihitung sekaligus.</span></li>
+<li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Mendukung multi-kelas:</b> seluruh jenis penyakit dihitung sekaligus.</span></li>
 </ul>
 </div>
 <div class="edu-card" style="--card-grad:linear-gradient(135deg,#ef4444,#f97316)">
@@ -850,7 +899,7 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <h3>Keterbatasan &amp; Mitigasi</h3>
 <ul class="edu-list">
 <li><svg class="ic-svg" style="color:var(--red)"><use href="#i-warn-c"/></svg><span><b>Asumsi independensi:</b> gejala berkorelasi → posterior bisa terlalu ekstrem. <i>Mitigasi:</i> interpretasi peringkat, bukan angka mutlak.</span></li>
-<li><svg class="ic-svg" style="color:var(--red)"><use href="#i-warn-c"/></svg><span><b>Zero-frequency:</b> likelihood 0 mematikan seluruh skor. <i>Mitigasi:</i> Laplace smoothing / nilai minimum.</span></li>
+<li><svg class="ic-svg" style="color:var(--red)"><use href="#i-warn-c"/></svg><span><b>Zero-frequency:</b> likelihood 0 mematikan seluruh skor. <i>Mitigasi:</i> Laplace smoothing / nilai minimum (0.05).</span></li>
 <li><svg class="ic-svg" style="color:var(--red)"><use href="#i-warn-c"/></svg><span><b>Sensitif prior:</b> prior keliru menggeser hasil. <i>Mitigasi:</i> kalibrasi dengan data lokal.</span></li>
 <li><svg class="ic-svg" style="color:var(--red)"><use href="#i-warn-c"/></svg><span><b>Numerical underflow:</b> banyak gejala membuat skor sangat kecil. <i>Mitigasi:</i> normalisasi / log-space.</span></li>
 <li><svg class="ic-svg" style="color:var(--red)"><use href="#i-warn-c"/></svg><span><b>Gejala subjektif:</b> tanpa derajat keparahan objektif. <i>Mitigasi:</i> validasi silang kadar Hb laboratorium.</span></li>
@@ -893,7 +942,7 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <div class="panel">
 <h3><span class="n"><svg class="ic-svg"><use href="#i-book"/></svg></span> Glosarium Istilah</h3>
 <ul class="edu-list">
-<li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Hipotesis (H):</b> kategori kondisi yang diuji, mis. Anemia Sedang.</span></li>
+<li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Hipotesis (H):</b> kategori penyakit yang diuji (PYK01–PYK03).</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Bukti / Evidence (X):</b> himpunan gejala yang dilaporkan pasien.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>MAP (Maximum A Posteriori):</b> aturan keputusan memilih posterior terbesar.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Normalisasi:</b> penskalaan skor agar total menjadi 100%.</span></li>
@@ -935,6 +984,7 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <li><a href="#" onclick="goView('diagnosa');return false;">Diagnosa</a></li>
 <li><a href="#" onclick="goView('riwayat');return false;">Riwayat</a></li>
 <li><a href="#" onclick="goView('alat');return false;">Alat Bantu Klinis</a></li>
+<li><a href="#" onclick="goRuleLengkap();return false;">Tabel Rule &amp; Pembobotan</a></li>
 <li><a href="#" onclick="goMetode();return false;">Pengertian Metode</a></li>
 <li><a href="#" onclick="goSumber();return false;">Sumber Gejala &amp; Preset</a></li>
 <li><a href="#" onclick="openHelp();return false;">Panduan &amp; Shortcut</a></li>
@@ -945,7 +995,7 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <ul>
 <li><svg class="ic-svg"><use href="#i-shield"/></svg> 100% Offline &amp; Privasi Lokal</li>
 <li><svg class="ic-svg"><use href="#i-sigma"/></svg> Inferensi Transparan 4 Langkah</li>
-<li><svg class="ic-svg"><use href="#i-vial"/></svg> Validasi Silang Standar Hb WHO</li>
+<li><svg class="ic-svg"><use href="#i-table"/></svg> Tabel Rule &amp; Pembobotan Lengkap</li>
 <li><svg class="ic-svg"><use href="#i-file"/></svg> Laporan Medis PDF, Cetak &amp; CSV</li>
 </ul>
 </div>
@@ -1025,6 +1075,7 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <button class="quick-action" onclick="goView('diagnosa')"><svg class="ic-svg"><use href="#i-stetho"/></svg><b>Mulai Diagnosa Baru</b><span>Analisis gejala pasien</span></button>
 <button class="quick-action" onclick="goView('riwayat')"><svg class="ic-svg"><use href="#i-history"/></svg><b>Lihat Riwayat</b><span>Data diagnosa tersimpan</span></button>
 <button class="quick-action" onclick="goView('alat')"><svg class="ic-svg"><use href="#i-vial"/></svg><b>Alat Bantu Klinis</b><span>Kalkulator Hb &amp; indeks</span></button>
+<button class="quick-action" onclick="goRuleLengkap()"><svg class="ic-svg"><use href="#i-table"/></svg><b>Tabel Rule &amp; Bobot</b><span>Matriks rule &amp; likelihood</span></button>
 <button class="quick-action" onclick="goMetode()"><svg class="ic-svg"><use href="#i-sigma"/></svg><b>Pengertian Metode</b><span>Teori &amp; simulasi Bayes</span></button>
 <button class="quick-action" onclick="goSumber()"><svg class="ic-svg"><use href="#i-book"/></svg><b>Sumber Gejala</b><span>Rujukan &amp; asal preset</span></button>
 <button class="quick-action" onclick="exportCSV()"><svg class="ic-svg"><use href="#i-table"/></svg><b>Export CSV</b><span>Untuk Excel / SPSS</span></button>
@@ -1047,7 +1098,7 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <div class="sec-head">
 <div class="tag">Diagnosa</div>
 <h2>Mulai <span class="grad-text">Diagnosa</span></h2>
-<p>Lengkapi data pasien dan pilih gejala yang dirasakan. Arahkan ke ikon <svg class="ic-svg" style="color:var(--blue)"><use href="#i-info"/></svg> untuk penjelasan medis.</p>
+<p>Lengkapi data pasien dan pilih gejala yang dirasakan. Arahkan ke ikon <svg class="ic-svg" style="color:var(--blue)"><use href="#i-info"/></svg> untuk penjelasan medis &amp; bobot rule.</p>
 </div>
 <div class="panel" style="margin-bottom:24px">
 <h3><span class="n">1</span> <svg class="ic-svg"><use href="#i-user"/></svg> Data Pasien</h3>
@@ -1083,7 +1134,7 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <button class="preset-chip" onclick="applyPreset('aplastik')">PYK01: Anemia Aplastik</button>
 <button class="preset-chip" onclick="applyPreset('besi')">PYK02: Defisiensi Zat Besi</button>
 <button class="preset-chip" onclick="applyPreset('kronis')">PYK03: Anemia Kronis</button>
-<button class="preset-chip" onclick="goSumber()" style="background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.35)">? Rujukan Jurnal &amp; Rule</button>
+<button class="preset-chip" onclick="goSumber()" style="background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.35)">? Tabel Rule &amp; Pembobotan</button>
 </div>
 <div class="gejala-grid" id="gejalaGrid"></div>
 <p style="margin-top:16px;color:var(--muted);font-size:.85rem"><svg class="ic-svg" style="color:var(--blue)"><use href="#i-info"/></svg> Gejala dipilih: <b id="gejalaCount" style="color:var(--purple)">0</b> / 18</p>
@@ -1098,29 +1149,46 @@ SISPAK<span class="grad-text">ANEMIA</span>
 </div>
 </div>
 
-<!-- ====== PANEL SUMBER GEJALA & PRESET ====== -->
-<div class="adv-box" style="margin-top:0;margin-bottom:24px">
-<h4><svg class="ic-svg"><use href="#i-book"/></svg> Rujukan Jurnal, Data Rule &amp; Aturan Bayes</h4>
-<p class="panel-desc" style="margin:0 0 14px">Basis pengetahuan pada sistem pakar ini disesuaikan langsung dengan <b style="color:var(--text)">Jurnal Naftali Sulardi, dkk. (<i>Sistem Pakar untuk Diagnosis Penyakit Anemia</i>)</b> yang mencakup <b style="color:var(--text)">3 Kode Penyakit (PYK01–PYK03)</b>, <b style="color:var(--text)">18 Kode Gejala (G01–G18)</b>, <b style="color:var(--text)">Tabel 3 Data Rule</b>, dan <b style="color:var(--text)">Tabel 4 Aturan Bayes</b>.</p>
+<!-- ====== PANEL TABEL RULE, PEMBOBOTAN LENGKAP & RUJUKAN JURNAL ====== -->
+<div class="adv-box" style="margin-top:0;margin-bottom:24px" id="panelRuleLengkap">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:10px">
+<h4 style="margin:0"><svg class="ic-svg"><use href="#i-table"/></svg> Tabel Rule, Pembobotan Lengkap &amp; Aturan Bayes</h4>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn btn-sm btn-ghost" onclick="exportRuleCSV()"><svg class="ic-svg"><use href="#i-table"/></svg> Export CSV</button>
+<button class="btn btn-sm btn-ghost" onclick="exportSumberTxt()"><svg class="ic-svg"><use href="#i-down"/></svg> Unduh .txt</button>
+</div>
+</div>
+<p class="panel-desc" style="margin:0 0 14px">Basis pengetahuan pada sistem pakar ini disesuaikan langsung dengan <b style="color:var(--text)">Jurnal Naftali Sulardi, dkk. (<i>Sistem Pakar untuk Diagnosis Penyakit Anemia</i>)</b> yang mencakup <b style="color:var(--text)">3 Kode Penyakit (PYK01–PYK03)</b>, <b style="color:var(--text)">18 Kode Gejala (G01–G18)</b>, <b style="color:var(--text)">Tabel 3 Data Rule &amp; Pembobotan Likelihood</b>, dan <b style="color:var(--text)">Tabel 4 Aturan Bayes</b>.</p>
 
 <div class="mth-note" style="margin-top:0">
 <svg class="ic-svg"><use href="#i-check-c"/></svg>
-<p><b>Basis Pengetahuan Terstruktur (Jurnal Naftali Sulardi, dkk.):</b> Pemetaan gejala terhadap masing-masing jenis anemia mengikuti <b>Tabel 3 (Data Rule)</b>. Gejala yang bertanda centang (✓) pada suatu penyakit memiliki probabilitas kemunculan tinggi pada penyakit tersebut, sedangkan gejala tanpa tanda centang menggunakan nilai smoothing kecil agar seluruh kelas tetap dapat dibandingkan secara probabilistik.</p>
+<p><b>Skema Pembobotan Pakar (Tabel 3 Data Rule):</b> Setiap gejala memiliki status rule (<b>✓</b> = aktif pada penyakit, <b>—</b> = tidak aktif) dan bobot likelihood <b>P(G|H)</b>: <b>0.85</b> untuk gejala spesifik/khas penyakit, <b>0.75</b> untuk gejala umum/bersama antar penyakit, dan <b>0.05</b> (<i>Laplace smoothing</i>) untuk gejala di luar rule.</p>
 </div>
 
-<h4 style="margin-top:22px"><svg class="ic-svg"><use href="#i-shield"/></svg> A. Daftar Penyakit (Tabel 1) &amp; Acuan</h4>
+<h4 style="margin-top:22px"><svg class="ic-svg"><use href="#i-shield"/></svg> A. Tabel 1: Daftar Penyakit Anemia &amp; Bobot Prior P(H)</h4>
 <div class="term-grid" id="srcRefs"></div>
 
-<h4 style="margin-top:22px"><svg class="ic-svg"><use href="#i-list"/></svg> B. Tabel 2 &amp; Tabel 3: Pemetaan 18 Gejala &amp; Data Rule</h4>
-<p class="explanation" style="margin-bottom:10px">Tanda <b>✓</b> menunjukkan relasi gejala pada penyakit sesuai <b>Tabel 3 Data Rule</b>. Klik kode gejala untuk menerapkannya ke formulir.</p>
+<h4 style="margin-top:22px"><svg class="ic-svg"><use href="#i-list"/></svg> B. Tabel 2 &amp; Tabel 3: Matriks Data Rule &amp; Pembobotan Gejala Lengkap (G01–G18)</h4>
+<p class="explanation" style="margin-bottom:10px">Menampilkan status relasi rule (<b>✓ / —</b>), kategori bobot, serta nilai probabilitas <b>P(G|PYK01)</b>, <b>P(G|PYK02)</b>, dan <b>P(G|PYK03)</b> secara lengkap. Klik kode gejala untuk menerapkannya ke formulir.</p>
+<div class="tool-bar" style="margin-bottom:10px">
+<input type="text" id="srcRuleSearch" placeholder="🔍 Filter kode atau nama gejala..." oninput="renderSumberTable()">
+<select id="srcRuleFilter" onchange="renderSumberTable()">
+<option value="all">Tampilkan Semua (18 Gejala)</option>
+<option value="PYK01">Rule PYK01 — Anemia Aplastik (12 Gejala)</option>
+<option value="PYK02">Rule PYK02 — Defisiensi Zat Besi (10 Gejala)</option>
+<option value="PYK03">Rule PYK03 — Anemia Kronis (9 Gejala)</option>
+<option value="spesifik">Hanya Gejala Spesifik / Bobot 0.85 (11 Gejala)</option>
+</select>
+</div>
 <div class="matrix-scroll"><table class="matrix" id="srcGejala"></table></div>
 
-<h4 style="margin-top:22px"><svg class="ic-svg"><use href="#i-bolt"/></svg> C. Preset Cepat Berdasarkan Pola Rule Penyakit</h4>
+<h4 style="margin-top:22px"><svg class="ic-svg"><use href="#i-bolt"/></svg> C. Pola Rule per Penyakit (Preset Simulasi)</h4>
 <div class="term-grid" id="srcPreset"></div>
 
 <h4 style="margin-top:22px"><svg class="ic-svg"><use href="#i-percent"/></svg> D. Tabel 4: Aturan Nilai Teorema Bayes</h4>
 <div class="matrix-scroll"><table class="matrix" id="srcBayesRule"></table></div>
 <div class="action-row" style="margin-top:14px">
+<button class="btn btn-sm btn-ghost" onclick="exportRuleCSV()"><svg class="ic-svg"><use href="#i-table"/></svg> Export Tabel Rule &amp; Bobot (.csv)</button>
 <button class="btn btn-sm btn-ghost" onclick="exportSumberTxt()"><svg class="ic-svg"><use href="#i-down"/></svg> Unduh Lembar Rule &amp; Rujukan (.txt)</button>
 <button class="btn btn-sm btn-ghost" onclick="goMetode()"><svg class="ic-svg"><use href="#i-sigma"/></svg> Buka Pengertian Metode</button>
 </div>
@@ -1325,17 +1393,15 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <h4 style="color:var(--purple);font-size:.95rem;margin-bottom:10px">Fitur Utama</h4>
 <ul class="edu-list">
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Diagnosa Naïve Bayes</b> — 18 gejala (G01–G18), 3 jenis penyakit (PYK01–PYK03), perhitungan transparan 4 langkah.</span></li>
+<li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Tabel Rule &amp; Pembobotan Lengkap</b> — matriks relasi rule (✓/—), bobot spesifik (0.85), bersama (0.75), smoothing (0.05), dan ekspor CSV.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Aturan Bayes (Tabel 4)</b> — interpretasi nilai Bayes: Tidak ada, Mungkin, Kemungkinan Besar, Hampir Pasti, hingga Pasti.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Nomor WhatsApp pasien</b> — kirim ringkasan hasil langsung ke nomor pasien.</span></li>
-<li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Rujukan Jurnal &amp; Data Rule</b> — pemetaan lengkap sesuai jurnal Naftali Sulardi, dkk.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Pratinjau realtime</b> — probabilitas diperbarui saat gejala dicentang.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Validasi Hb</b> — hasil gejala disilang dengan klasifikasi laboratorium WHO.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Analisis lanjutan</b> — kontribusi gejala &amp; uji sensitivitas what-if.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Laporan</b> — PDF 1 halaman bergambar, cetak A4, TXT, CSV, WhatsApp, salin.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Riwayat</b> — filter, pencarian, pagination, edit, catatan, status &amp; jadwal kontrol.</span></li>
-<li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Lini masa pasien</b> — tren Hb &amp; perbandingan dua diagnosa.</span></li>
 <li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Alat klinis</b> — kalkulator Hb, indeks eritrosit, konversi, kebutuhan besi.</span></li>
-<li><svg class="ic-svg"><use href="#i-check-c"/></svg><span><b>Keamanan data</b> — autosave draf, backup/restore JSON, undo penghapusan.</span></li>
 </ul>
 </div>
 <div>
@@ -1347,7 +1413,7 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <li><span class="kbd">Alt</span>+<span class="kbd">4</span><span>Riwayat</span></li>
 <li><span class="kbd">Alt</span>+<span class="kbd">5</span><span>Alat</span></li>
 <li><span class="kbd">Alt</span>+<span class="kbd">6</span><span>Pengertian Metode</span></li>
-<li><span class="kbd">Alt</span>+<span class="kbd">7</span><span>Sumber Gejala &amp; Preset</span></li>
+<li><span class="kbd">Alt</span>+<span class="kbd">7</span><span>Tabel Rule &amp; Pembobotan</span></li>
 <li><span class="kbd">Alt</span>+<span class="kbd">T</span><span>Ganti tema gelap/terang</span></li>
 <li><span class="kbd">Alt</span>+<span class="kbd">E</span><span>Export PDF hasil aktif</span></li>
 <li><span class="kbd">Alt</span>+<span class="kbd">P</span><span>Cetak hasil aktif</span></li>
@@ -1380,8 +1446,8 @@ SISPAK<span class="grad-text">ANEMIA</span>
 <button title="Riwayat" onclick="goView('riwayat')" aria-label="Riwayat"><svg class="ic-svg"><use href="#i-history"/></svg></button>
 <button title="Dashboard" onclick="goView('dashboard')" aria-label="Dashboard"><svg class="ic-svg"><use href="#i-pie"/></svg></button>
 <button title="Alat Klinis" onclick="goView('alat')" aria-label="Alat"><svg class="ic-svg"><use href="#i-vial"/></svg></button>
+<button title="Tabel Rule & Pembobotan" onclick="goRuleLengkap()" aria-label="Tabel Rule"><svg class="ic-svg"><use href="#i-table"/></svg></button>
 <button title="Pengertian Metode" onclick="goMetode()" aria-label="Metode"><svg class="ic-svg"><use href="#i-sigma"/></svg></button>
-<button title="Sumber Gejala" onclick="goSumber()" aria-label="Sumber"><svg class="ic-svg"><use href="#i-book"/></svg></button>
 <button title="Panduan" onclick="openHelp()" aria-label="Panduan"><svg class="ic-svg"><use href="#i-help"/></svg></button>
 </div>
 <button class="fab-btn" id="fabBtn" title="Aksi Cepat" aria-label="Aksi cepat"><svg class="ic-svg"><use href="#i-plus"/></svg></button>
@@ -1462,16 +1528,18 @@ const spesifik=rules.length===1;
 return{
 ref:'Tabel 2 & 3 ('+rules.join(', ')+')',
 rules,
+spesifik,
+bobotAktif:spesifik?0.85:0.75,
 why:spesifik
-?`Gejala spesifik yang hanya aktif (✓) pada ${rules[0]} dalam Tabel 3 Data Rule, sehingga menjadi pembeda kuat (likelihood 0.85 vs 0.05).`
-:`Gejala bersama yang aktif (✓) pada ${rules.join(' & ')} dalam Tabel 3 Data Rule (likelihood 0.75 pada penyakit terkait).`
+?`Gejala spesifik yang hanya aktif (✓) pada ${rules[0]} dalam Tabel 3 Data Rule, sehingga menjadi pembeda kuat (bobot 0.85 vs 0.05).`
+:`Gejala bersama yang aktif (✓) pada ${rules.join(' & ')} dalam Tabel 3 Data Rule (bobot 0.75 pada penyakit terkait).`
 };
 });
 
 const RUJUKAN=[
-{kode:'T1',judul:'Tabel 1 — Kode & Nama Penyakit (PYK01, PYK02, PYK03)',jenis:'Jurnal Naftali Sulardi, dkk.',pakai:'Menetapkan 3 kelas hipotesis penyakit: PYK01 (Anemia Aplastik), PYK02 (Anemia Defisiensi Zat Besi), dan PYK03 (Anemia Kronis).',warna:'var(--red)'},
+{kode:'T1',judul:'Tabel 1 — Kode & Nama Penyakit (PYK01, PYK02, PYK03)',jenis:'Jurnal Naftali Sulardi, dkk.',pakai:'Menetapkan 3 kelas hipotesis penyakit: PYK01 (Anemia Aplastik), PYK02 (Anemia Defisiensi Zat Besi), dan PYK03 (Anemia Kronis) dengan Prior P(H) = 1/3 (0.3333).',warna:'var(--red)'},
 {kode:'T2',judul:'Tabel 2 — Daftar 18 Gejala Anemia (G01 – G18)',jenis:'Jurnal Naftali Sulardi, dkk.',pakai:'Menetapkan 18 variabel bukti (evidence) mulai dari G01 (Terasa Lemah diseluruh badan) hingga G18 (Detak jantung tidak teratur).',warna:'var(--blue)'},
-{kode:'T3',judul:'Tabel 3 — Data Rule Relasi Gejala & Penyakit',jenis:'Jurnal Naftali Sulardi, dkk.',pakai:'Menentukan matriks keterkaitan gejala terhadap PYK01, PYK02, dan PYK03 sebagai dasar bobot likelihood.',warna:'var(--purple)'},
+{kode:'T3',judul:'Tabel 3 — Data Rule & Pembobotan Gejala',jenis:'Jurnal Naftali Sulardi, dkk.',pakai:'Menentukan matriks keterkaitan gejala terhadap PYK01, PYK02, dan PYK03 dengan bobot likelihood 0.85 (spesifik), 0.75 (bersama), dan 0.05 (non-rule).',warna:'var(--purple)'},
 {kode:'T4',judul:'Tabel 4 — Aturan Nilai Teorema Bayes',jenis:'Jurnal Naftali Sulardi, dkk.',pakai:'Mengonversi nilai probabilitas posterior (0–1) menjadi 5 tingkat kepastian: Tidak ada, Mungkin, Kemungkinan Besar, Hampir Pasti, dan Pasti.',warna:'var(--green)'}
 ];
 
@@ -1564,7 +1632,7 @@ const data=demoData();
 saveRiwayat(data);localStorage.setItem(KEY_DX,String(data.length));localStorage.setItem(KEY_SEED,'1');
 })();
 async function loadDemo(){
-const ok=await uiConfirm({title:'Muat data contoh?',text:'Seluruh riwayat saat ini akan diganti dengan 6 data demo (termasuk Hb, nomor WA contoh, catatan, dan jadwal kontrol).',ok:'Ya, muat demo'});
+const ok=await uiConfirm({title:'Muat data contoh?',text:'Seluruh riwayat saat ini akan diganti dengan 4 data demo (termasuk Hb, nomor WA contoh, catatan, dan jadwal kontrol).',ok:'Ya, muat demo'});
 if(!ok)return;
 const data=demoData();saveRiwayat(data);localStorage.setItem(KEY_DX,String(data.length));
 rwPage=1;renderRiwayat();updateLandingStats();
@@ -1608,7 +1676,7 @@ if(e.altKey){
 const map={'1':'home','2':'dashboard','3':'diagnosa','4':'riwayat','5':'alat'};
 if(map[e.key]){e.preventDefault();goView(map[e.key]);return;}
 if(e.key==='6'){e.preventDefault();goMetode();return;}
-if(e.key==='7'){e.preventDefault();goSumber();return;}
+if(e.key==='7'){e.preventDefault();goRuleLengkap();return;}
 if(e.key==='t'||e.key==='T'){e.preventDefault();$('themeBtn').click();return;}
 if(e.key==='e'||e.key==='E'){e.preventDefault();exportPDF();return;}
 if(e.key==='p'||e.key==='P'){e.preventDefault();cetakHasil();return;}
@@ -1632,9 +1700,13 @@ function goMetode(){
 goView('home');
 setTimeout(()=>{const el=$('metode');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},140);
 }
+function goRuleLengkap(){
+goView('home');
+setTimeout(()=>{const el=$('mthRuleLengkap');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},140);
+}
 function goSumber(){
 goView('diagnosa');
-setTimeout(()=>{const el=$('srcGejala');if(el)el.closest('.adv-box').scrollIntoView({behavior:'smooth',block:'start'})},160);
+setTimeout(()=>{const el=$('panelRuleLengkap');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},160);
 }
 $('burger').onclick=()=>$('navLinks').classList.toggle('open');
 $('fabBtn').onclick=()=>$('fabMenu').classList.toggle('hidden');
@@ -1660,7 +1732,8 @@ function updateLandingStats(){animCount($('stTotalDx'),getDx());animCount($('stT
 /* ================= GEJALA GRID + FILTER + PRESET + PREVIEW ================= */
 GEJALA.forEach((g,i)=>{
 const lab=document.createElement('label');lab.className='gejala-item';lab.dataset.idx=i;lab.dataset.grp=g.grp;
-lab.innerHTML=`<input type="checkbox" class="gcheck" value="${i}"><span class="gk">${g.kode}</span><span class="g-text">${g.nama}</span>${ic('info','color:var(--blue);opacity:.75;margin-top:3px')}<div class="tooltip-box">${g.deskripsi}<br><br><b style="color:var(--accent-soft)">Rujukan: ${SUMBER_GEJALA[i].ref}</b></div>`;
+const b1=LIKELIHOOD.PYK01[i].toFixed(2),b2=LIKELIHOOD.PYK02[i].toFixed(2),b3=LIKELIHOOD.PYK03[i].toFixed(2);
+lab.innerHTML=`<input type="checkbox" class="gcheck" value="${i}"><span class="gk">${g.kode}</span><span class="g-text">${g.nama}</span>${ic('info','color:var(--blue);opacity:.75;margin-top:3px')}<div class="tooltip-box">${g.deskripsi}<br><br><b style="color:var(--accent-soft)">Bobot: PYK01=${b1} | PYK02=${b2} | PYK03=${b3}</b></div>`;
 lab.querySelector('input').addEventListener('change',e=>{
 lab.classList.toggle('checked',e.target.checked);
 refreshGejalaState();
@@ -1693,16 +1766,16 @@ besi:[0,1,2,5,6,12,13,14,15,16],
 kronis:[0,1,2,6,7,8,12,13,15]
 };
 const PRESET_INFO={
-aplastik:{nama:'PYK01: Anemia Aplastik (12 Gejala Rule)',dasar:'Memilih seluruh 12 gejala yang bertanda centang (✓) pada kolom PYK01 di Tabel 3 Data Rule jurnal Naftali Sulardi, dkk., mencakup gejala umum serta gejala khas demam (G04), mimisan (G05), BAB/BAK/muntah darah (G10–G12), dan detak jantung tidak teratur (G18).',ref:'Tabel 3 — PYK01',bukan:'Gunakan sebagai simulasi pengujian Rule PYK01. Keluhan perdarahan aktif memerlukan pemeriksaan medis segera.'},
-besi:{nama:'PYK02: Anemia Defisiensi Zat Besi (10 Gejala Rule)',dasar:'Memilih seluruh 10 gejala yang bertanda centang (✓) pada kolom PYK02 di Tabel 3 Data Rule, termasuk gejala khas kaki & tangan dingin (G06), kuku rapuh (G15), dan nafsu makan menurun (G17).',ref:'Tabel 3 — PYK02',bukan:'Gunakan sebagai simulasi pengujian Rule PYK02 pada formulir diagnosa.'},
-kronis:{nama:'PYK03: Anemia Kronis (9 Gejala Rule)',dasar:'Memilih seluruh 9 gejala yang bertanda centang (✓) pada kolom PYK03 di Tabel 3 Data Rule, termasuk gejala pembeda nyeri pada panggul hingga kepala (G08) dan nyeri pada ulu hati (G09).',ref:'Tabel 3 — PYK03',bukan:'Gunakan sebagai simulasi pengujian Rule PYK03 pada formulir diagnosa.'}
+aplastik:{nama:'PYK01: Anemia Aplastik (12 Gejala Rule)',dasar:'Memilih seluruh 12 gejala yang bertanda centang (✓) pada kolom PYK01 di Tabel 3 Data Rule jurnal Naftali Sulardi, dkk., mencakup gejala umum (bobot 0.75) serta gejala khas demam (G04), mimisan (G05), BAB/BAK/muntah darah (G10–G12), dan detak jantung tidak teratur (G18) berbobot 0.85.',ref:'Tabel 3 — PYK01',bukan:'Gunakan sebagai simulasi pengujian Rule PYK01. Keluhan perdarahan aktif memerlukan pemeriksaan medis segera.'},
+besi:{nama:'PYK02: Anemia Defisiensi Zat Besi (10 Gejala Rule)',dasar:'Memilih seluruh 10 gejala yang bertanda centang (✓) pada kolom PYK02 di Tabel 3 Data Rule, termasuk gejala khas kaki & tangan dingin (G06), kuku rapuh (G15), dan nafsu makan menurun (G17) yang masing-masing berbobot 0.85.',ref:'Tabel 3 — PYK02',bukan:'Gunakan sebagai simulasi pengujian Rule PYK02 pada formulir diagnosa.'},
+kronis:{nama:'PYK03: Anemia Kronis (9 Gejala Rule)',dasar:'Memilih seluruh 9 gejala yang bertanda centang (✓) pada kolom PYK03 di Tabel 3 Data Rule, termasuk gejala pembeda nyeri pada panggul hingga kepala (G08) dan nyeri pada ulu hati (G09) yang berbobot 0.85.',ref:'Tabel 3 — PYK03',bukan:'Gunakan sebagai simulasi pengujian Rule PYK03 pada formulir diagnosa.'}
 };
 function applyPreset(k){
 const set=new Set(PRESETS[k]);
 document.querySelectorAll('.gejala-item').forEach(el=>{
 const on=set.has(+el.dataset.idx);const cb=el.querySelector('input');cb.checked=on;el.classList.toggle('checked',on);
 });
-refreshGejalaState();toast('Preset "'+PRESET_INFO[k].nama+'" diterapkan — lihat dasar & sumbernya di panel bawah','info');
+refreshGejalaState();toast('Preset "'+PRESET_INFO[k].nama+'" diterapkan — lihat tabel rule & pembobotannya di panel bawah','info');
 }
 function pickOne(i){
 goView('diagnosa');
@@ -1849,7 +1922,7 @@ let h=`<div class="calc-step"><h4>${ic('search')} Langkah 1: Identifikasi Bukti 
 <p class="explanation">Gejala yang dipilih oleh pasien dianggap sebagai bukti (X) yang akan diuji terhadap setiap hipotesis penyakit (H).</p>
 <div class="formula-box">X = { ${rec.gejala.join(', ')} }</div></div>`;
 h+=`<div class="calc-step"><h4>${ic('calc')} Langkah 2: Menghitung P(X|H) × P(H) untuk Setiap Hipotesis</h4>
-<p class="explanation">Mengalikan Probabilitas Prior P(H) dengan Probabilitas Likelihood P(X|H) dari setiap gejala yang dipilih.</p>`;
+<p class="explanation">Mengalikan Probabilitas Prior P(H) dengan bobot Probabilitas Likelihood P(X|H) dari Tabel Rule.</p>`;
 ranked.forEach(r=>{
 h+=`<div class="hyp-box"><div style="font-weight:700;color:${r.color};margin-bottom:8px">${r.kode} — ${r.nama}</div>
 <div class="math-row"><span class="label">Prior P(H)</span><span class="value">${r.prior.toFixed(4)}</span></div>
@@ -1947,7 +2020,7 @@ $('insightGrid').innerHTML=`
 const totalR=Math.max(rw.length,1),maxC=Math.max(...counts,1);
 $('distList').innerHTML=DIAGNOSA.map((d,i)=>`
 <div class="dist-item"><span class="color-dot" style="background:${d.color}"></span>
-<span class="name">${d.nama}<small>${d.risk} • Prior: ${(d.prior*100).toFixed(0)}%</small></span>
+<span class="name">${d.nama}<small>${d.risk} • Prior: ${(d.prior*100).toFixed(1)}%</small></span>
 <span class="share">${(counts[i]/totalR*100).toFixed(1)}%</span>
 <span class="count" style="color:${d.color}">${counts[i]}</span>
 <span class="dist-bar"><span class="dist-bar-fill" style="display:block;width:${counts[i]/maxC*100}%;background:${d.color}"></span></span></div>`).join('');
@@ -1989,7 +2062,7 @@ ${r.wa?`<button class="btn btn-sm btn-ghost" onclick="waById(${r.id})" title="Ki
 $('kbGrid').innerHTML=DIAGNOSA.map(d=>{
 const top=LIKELIHOOD[d.kode].map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v).slice(0,3);
 return`<div class="kb-card" style="--kc:${d.color}"><h4>${d.nama}<span>${d.kode}</span></h4>
-<div class="prior">Prior P(H) = <b style="color:var(--text)">${d.prior.toFixed(2)}</b> · ${d.risk}</div>
+<div class="prior">Prior P(H) = <b style="color:var(--text)">${d.prior.toFixed(4)}</b> · ${d.risk}</div>
 <ul>${top.map(t=>`<li><span>${GEJALA[t.i].kode} ${GEJALA[t.i].nama}</span><b>${t.v.toFixed(2)}</b></li>`).join('')}</ul></div>`;
 }).join('');
 $('actList').innerHTML=all.length?all.slice(0,5).map(r=>{
@@ -2158,7 +2231,7 @@ let html=`<div class="cmp-row" style="border-bottom:1px solid var(--border);font
 html+=DIAGNOSA.map(d=>{
 const pa=a.rows.find(x=>x.kode===d.kode).pct,pb=b.rows.find(x=>x.kode===d.kode).pct;
 const delta=+(pb-pa).toFixed(2);
-const good=(d.kode==='P01')?delta>0:delta<0;
+const good=(d.kode==='PYK02')?delta>0:delta<0;
 const col=delta===0?'var(--muted)':good?'var(--green)':'var(--red)';
 return`<div class="cmp-row"><span style="color:${d.color};font-weight:600">${d.nama}</span>
 <span class="num">${pa.toFixed(2)}%</span><span class="num">${pb.toFixed(2)}%</span>
@@ -2223,409 +2296,428 @@ const bw=Math.max(2,(W-40-(lx+36))*row.pct/100);
 ctx.roundRect?ctx.roundRect(lx+36,ly+16,bw,10,5):ctx.rect(lx+36,ly+16,bw,10);ctx.fill();
 ly+=86;
 });
-return{url:cv.toDataURL('image/jpeg',0.92),w:W,h:H};
+return{dataUrl:cv.toDataURL('image/jpeg',.92),w:W,h:H};
 }
-/* ================= PENULIS PDF MURNI ================= */
-const HELV_W=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
-function pdfSanitize(s){
-const map={'—':'\x97','–':'\x96','•':'\x95','’':'\x92','‘':'\x91','“':'\x93','”':'\x94','…':'\x85','≥':'>=','≤':'<=','★':'*','·':'\xB7','×':'\xD7','→':'->','Δ':'D'};
-let out='';
-for(const ch of String(s)){
-const m=map[ch];
-if(m!==undefined){out+=m;continue}
-const c=ch.charCodeAt(0);
-out+=(c>=32&&c<=255&&!(c>=127&&c<=159))?ch:'?';
-}
-return out;
-}
-function pdfEsc(s){return pdfSanitize(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
-function textW(s,size,bold){
-let w=0;const t=pdfSanitize(s);
-for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);w+=(c>=32&&c<=126)?HELV_W[c-32]:556}
-return w/1000*size*(bold?1.06:1);
-}
-function buildPdf(rec,chart){
-const PW=595.28,PH=841.89,M=42,CW=PW-2*M;
+/* ================= PDF GENERATOR ================= */
+function buildSinglePagePDF(rec){
+const d=DIAGNOSA.find(x=>rec.hasil.startsWith(x.kode))||DIAGNOSA[0];
+const rows=rec.rows,total=rec.total;
+const p=v=>Math.round(v*100)/100;
+const PW=595.28,PH=841.89,M=36,CW=PW-2*M;
+const colBlue=[59,130,246],colPurp=[139,92,246],colDark=[15,23,42],colMut=[91,107,140],colLine=[226,232,240],colBg=[248,250,252],colBlueBg=[239,246,255];
+const winRGB=hexRGB(d.color);
 const ops=[];
-const col=(hex,stroke)=>{const[r,g,b]=hexRGB(hex);ops.push(`${(r/255).toFixed(3)} ${(g/255).toFixed(3)} ${(b/255).toFixed(3)} ${stroke?'RG':'rg'}`)};
-const rect=(x,y,w,h,hex)=>{col(hex);ops.push(`${x.toFixed(2)} ${(PH-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`)};
-const line=(x1,y1,x2,y2,hex,lw=.6)=>{col(hex,true);ops.push(`${lw} w ${x1.toFixed(2)} ${(PH-y1).toFixed(2)} m ${x2.toFixed(2)} ${(PH-y2).toFixed(2)} l S`)};
-const text=(s,x,y,size,hex,{bold=false,italic=false,align='left'}={})=>{
-const t=pdfEsc(s);let xx=x;
-if(align==='center')xx=x-textW(s,size,bold)/2;
-if(align==='right')xx=x-textW(s,size,bold);
-col(hex);ops.push(`BT /${bold?'F2':italic?'F3':'F1'} ${size} Tf ${xx.toFixed(2)} ${(PH-y).toFixed(2)} Td (${t}) Tj ET`);
-};
-const wrap=(s,size,maxW,bold=false)=>{
-const words=pdfSanitize(s).split(' ');const lines=[];let cur='';
-words.forEach(w=>{const test=cur?cur+' '+w:w;
-if(textW(test,size,bold)>maxW&&cur){lines.push(cur);cur=w}else cur=test});
+const num=n=>Number(n).toFixed(2).replace(/\.00$/,'');
+const rgb=c=>c.map(v=>(v/255).toFixed(3)).join(' ');
+const pdfStr=s=>'('+String(s??'').replace(/[^\x20-\x7e]/g,ch=>({'—':'-','–':'-','•':'*','×':'x','≥':'>=','≤':'<=','→':'->','Δ':'d'}[ch]||'?')).replace(/([()\\])/g,'\\$1')+')';
+const estW=(s,sz)=>String(s).length*sz*.5;
+function rect(x,yTop,w,h,fill,stroke,lw=.6){
+const y=PH-yTop-h;
+ops.push('q');
+if(fill){ops.push(rgb(fill)+' rg');ops.push(`${num(x)} ${num(y)} ${num(w)} ${num(h)} re f`);}
+if(stroke){ops.push(`${num(lw)} w`);ops.push(rgb(stroke)+' RG');ops.push(`${num(x)} ${num(y)} ${num(w)} ${num(h)} re S`);}
+ops.push('Q');
+}
+function hline(x1,x2,yTop,color,lw=.8){
+const y=PH-yTop;
+ops.push(`q ${num(lw)} w ${rgb(color)} RG ${num(x1)} ${num(y)} m ${num(x2)} ${num(y)} l S Q`);
+}
+function text(str,x,yTop,sz=9,font='F1',color=colDark,align='left'){
+let dx=x;
+if(align==='right')dx=x-estW(str,sz);
+else if(align==='center')dx=x-estW(str,sz)/2;
+ops.push(`BT /${font} ${num(sz)} Tf ${rgb(color)} rg ${num(dx)} ${num(PH-yTop)} Td ${pdfStr(str)} Tj ET`);
+}
+function wrap(str,maxW,sz){
+const words=String(str).split(/\s+/),lines=[];let cur='';
+words.forEach(w=>{const t=cur?cur+' '+w:w;if(estW(t,sz)<=maxW)cur=t;else{if(cur)lines.push(cur);cur=w;}});
 if(cur)lines.push(cur);return lines;
-};
-const d=DIAGNOSA.find(x=>rec.hasil.startsWith(x.kode));
-const ranked=[...rec.rows].sort((a,b)=>b.pct-a.pct);
-const winAb=getAturanBayes(ranked[0].pct/100);
-rect(0,0,PW,64,'#3b82f6');rect(0,64,PW,3,'#8b5cf6');
-text('LAPORAN HASIL DIAGNOSA ANEMIA',PW/2,27,17,'#ffffff',{bold:true,align:'center'});
-text('Sistem Pakar Metode Naive Bayes  •  '+fmtTgl(rec.tgl),PW/2,45,8.5,'#dbeafe',{align:'center'});
-let y=82;
-rect(M,y,CW,68,'#f8fafc');rect(M,y,3,68,'#8b5cf6');
-text('A. DATA PASIEN',M+12,y+16,10,'#1e40af',{bold:true});
-line(M+12,y+21,M+CW-12,y+21,'#cbd5e1');
-const half=CW/2;
-const fields=[['Nama',rec.nama],['Umur',rec.umur+' tahun'],['Jenis Kelamin',rec.jk],['Tanggal',rec.tgl],['WhatsApp',rec.wa?waPretty(rec.wa):'—'],['Hb (g/dL)',rec.hb!=null?String(rec.hb):'—'],['Jadwal Kontrol',rec.kontrol||'—'],['Status Periksa',rec.status==='sudah'?'Sudah ke dokter':'Belum ke dokter']];
-fields.forEach((f,i)=>{
-const fx=M+12+(i%2)*half,fy=y+33+Math.floor(i/2)*11;
-text(f[0],fx,fy,8,'#5b6b8c',{bold:true});
-let v=String(f[1]);if(textW(v,9)>half-78)v=v.slice(0,26)+'…';
-text(': '+v,fx+66,fy,9,'#0f172a');
-});
-y+=78;
-text(`B. GEJALA YANG DIPILIH (${rec.gejala.length})`,M,y,10,'#1e40af',{bold:true});y+=7;
-const gRows=Math.ceil(rec.gejala.length/2),gH=gRows*11+11;
-rect(M,y,CW,gH,'#f8fafc');rect(M,y,3,gH,'#8b5cf6');
+}
+let y=34;
+text('SISPAK ANEMIA',M,y+12,16,'F2',colBlue);
+text('Sistem Pakar Diagnosa Penyakit Anemia - Metode Naive Bayes',M,y+25,8,'F1',colMut);
+const noReg='ID-'+String(rec.id).slice(-8);
+text('LAPORAN HASIL DIAGNOSA',PW-M,y+10,9,'F2',colDark,'right');
+text('No. Reg: '+noReg+'  |  Cetak: '+fmtTgl(todayISO()),PW-M,y+23,7.5,'F1',colMut,'right');
+y+=32;hline(M,PW-M,y,colBlue,2);y+=11;
+const gap=10,colW=(CW-gap)/2,boxH=80;
+rect(M,y,colW,boxH,colBg,colLine,.6);rect(M,y,2.5,boxH,colPurp);
+text('DATA PASIEN',M+10,y+13,8.5,'F2',[30,64,175]);
+const rows1=[['Nama',rec.nama],['Umur / JK',`${rec.umur} tahun  /  ${rec.jk}`],['WhatsApp',rec.wa?waPretty(rec.wa):'-'],['Hb / Tgl',`${rec.hb!=null?rec.hb+' g/dL':'-'}  |  ${fmtTgl(rec.tgl)}`]];
+rows1.forEach(([k,v],i)=>{text(k,M+10,y+28+i*12.5,8,'F1',colMut);text(': '+v,M+62,y+28+i*12.5,8,'F2',colDark);});
+const rx=M+colW+gap;
+rect(rx,y,colW,boxH,colBlueBg,[191,219,254],.6);rect(rx,y,2.5,boxH,colBlue);
+text('HASIL DIAGNOSA UTAMA',rx+10,y+13,8.5,'F2',[30,64,175]);
+text(rec.hasil,rx+10,y+30,12,'F2',winRGB);
+const abPdf=getAturanBayes(rec.pct/100);
+text(`Nilai Bayes: ${(rec.pct/100).toFixed(4)} (${rec.pct}%) - ${abPdf.label}`,rx+10,y+44,8.5,'F2',colDark);
+text(`Aturan Bayes: ${abPdf.rentang} (${abPdf.label})  |  ${rec.gejala.length} gejala`,rx+10,y+57,7.5,'F1',colMut);
+y+=boxH+12;
+text(`GEJALA YANG DIPILIH (${rec.gejala.length} GEJALA)`,M,y+9,8.5,'F2',[30,64,175]);y+=13;
+const gRows=Math.ceil(rec.gejala.length/2),gH=Math.max(24,gRows*12+10);
+rect(M,y,CW,gH,[241,245,249],colLine,.6);
 rec.gejala.forEach((k,i)=>{
-const gx=M+12+(i%2)*half,gy=y+15+Math.floor(i/2)*11;
+const c=i%2,r=Math.floor(i/2);
+const gx=M+9+c*(CW/2),gy=y+13+r*12;
 const nm=(rec.gejalaNama||[])[i]||(GEJALA.find(g=>g.kode===k)||{}).nama||'';
-let lbl=k+' - '+nm;if(textW(lbl,8)>half-18)lbl=lbl.slice(0,34)+'...';
-text(lbl,gx,gy,8,'#0f172a');
+text(k,gx,gy,8,'F2',colPurp);
+text('- '+nm,gx+24,gy,8,'F1',colDark);
 });
 y+=gH+12;
-text('C. HASIL ANALISA PROBABILITAS & ATURAN BAYES (TABEL 4)',M,y,10,'#1e40af',{bold:true});y+=7;
-rect(M,y,CW,15,'#3b82f6');
-const colX=[M+8,M+185,M+255,M+335,M+420,M+CW-8];
-text('KATEGORI PENYAKIT',colX[0],y+10.5,7.2,'#ffffff',{bold:true});
-text('PRIOR',colX[1],y+10.5,7.2,'#ffffff',{bold:true,align:'right'});
-text('LIKELIHOOD',colX[2],y+10.5,7.2,'#ffffff',{bold:true,align:'right'});
-text('NILAI BAYES',colX[3],y+10.5,7.2,'#ffffff',{bold:true,align:'right'});
-text('ATURAN BAYES',colX[4],y+10.5,7.2,'#ffffff',{bold:true,align:'right'});
-text('PERSEN',colX[5],y+10.5,7.2,'#ffffff',{bold:true,align:'right'});
-y+=15;
-ranked.forEach((r,i)=>{
-const win=i===0;
-const p01=r.score/rec.total;
+text('PERHITUNGAN PROBABILITAS NAIVE BAYES',M,y+9,8.5,'F2',[30,64,175]);y+=13;
+const cols=[0,165,220,305,395,465],hdrs=['KATEGORI','PRIOR','LIKELIHOOD','SKOR','PROBABILITAS','ATURAN BAYES'];
+rect(M,y,CW,17,colBlue);
+hdrs.forEach((hd,i)=>{
+const al=i===0?'left':'right';
+const tx=i===0?M+6:(i===5?PW-M-6:M+cols[i+1]-6);
+text(hd,tx,y+11.5,7,'F2',[255,255,255],al);
+});
+y+=17;
+rows.forEach((r,idx)=>{
+const win=rec.hasil.startsWith(r.kode);
+const p01=r.score/total;
 const rab=getAturanBayes(p01);
-rect(M,y,CW,15,win?'#f0fdf4':i%2?'#f8fafc':'#ffffff');
-line(M,y+15,M+CW,y+15,'#e2e8f0');
-text(`${r.kode} — ${r.nama}${win?' *':''}`,colX[0],y+10.5,8,win?'#065f46':'#0f172a',{bold:win});
-text(r.prior.toFixed(2),colX[1],y+10.5,7.8,'#334155',{align:'right'});
-text(r.likelihood.toFixed(5),colX[2],y+10.5,7.8,'#334155',{align:'right'});
-text(p01.toFixed(4),colX[3],y+10.5,8,'#0f172a',{bold:win,align:'right'});
-text(rab.label,colX[4],y+10.5,7.8,r.color,{bold:true,align:'right'});
-text(r.pct.toFixed(2)+'%',colX[5],y+10.5,8.2,r.color,{bold:true,align:'right'});
-y+=15;
+rect(M,y,CW,15.5,win?[240,253,244]:(idx%2?[248,250,252]:[255,255,255]),colLine,.4);
+const f=win?'F2':'F1';
+text(`${r.kode} - ${r.nama}`,M+6,y+11,7.8,f,colDark);
+text(r.prior.toFixed(4),M+cols[2]-6,y+11,7.8,f,colDark,'right');
+text(r.likelihood.toFixed(6),M+cols[3]-6,y+11,7.8,f,colDark,'right');
+text(r.score.toFixed(8),M+cols[4]-6,y+11,7.8,f,colDark,'right');
+text(`${p01.toFixed(4)} (${r.pct.toFixed(2)}%)`,M+cols[5]-6,y+11,7.8,'F2',win?winRGB:colDark,'right');
+text(rab.label,PW-M-6,y+11,7.5,'F2',win?winRGB:colMut,'right');
+y+=15.5;
 });
-y+=9;
-text(`Rumus: P(H|X) = [P(X|H) x P(H)] / P(X)  •  Evidence P(X) = ${rec.total.toFixed(8)}  •  Aturan Bayes: ${winAb.rentang} (${winAb.label})`,M,y,7.2,'#64748b',{italic:true});
-y+=13;
-const kLines=wrap(d.kesimpulan,8.2,CW-24);
-const rLines=d.reko.map((r,i)=>wrap(`${i+1}. ${r}`,8,CW-24));
-const cLines=rec.catatan?wrap('Catatan klinis: '+rec.catatan,7.8,CW-24):[];
-const boxH=32+kLines.length*10.5+rLines.reduce((a,l)=>a+l.length*10,0)+(cLines.length?cLines.length*10+4:0)+8;
-rect(M,y,CW,boxH,'#eff6ff');rect(M,y,3,boxH,d.color);
-text('D. KESIMPULAN & REKOMENDASI MEDIS',M+12,y+14,9.5,'#1e40af',{bold:true});
-text(`${rec.hasil} (${rec.pct}%) — ${winAb.label}`,M+12,y+27,10.5,d.color,{bold:true});
-let ty=y+39;
-kLines.forEach(l=>{text(l,M+12,ty,8.2,'#334155');ty+=10.5});
-ty+=2;
-rLines.forEach(ls=>ls.forEach(l=>{text(l,M+14,ty,8,'#334155');ty+=10}));
-if(cLines.length){ty+=3;cLines.forEach(l=>{text(l,M+12,ty,7.8,'#475569',{italic:true});ty+=10});}
-y+=boxH+12;
-const footTop=PH-36;
-const availH=footTop-y-6;
-let imgW=Math.min(CW*0.86,availH*(chart.w/chart.h));
-let imgH=imgW*(chart.h/chart.w);
-if(imgH>availH){imgH=availH;imgW=imgH*(chart.w/chart.h)}
-if(imgH>60){
-const imgX=M+(CW-imgW)/2;
-ops.push(`q ${imgW.toFixed(2)} 0 0 ${imgH.toFixed(2)} ${imgX.toFixed(2)} ${(PH-y-imgH).toFixed(2)} cm /Im1 Do Q`);
+text(`Rumus: P(H|X) = [P(X|H) x P(H)] / P(X)   |   Total Evidence P(X) = ${total.toFixed(8)}`,M,y+10,7,'F3',colMut);
+y+=18;
+const kesLines=wrap(d.kesimpulan,CW-18,7.8);
+const rekoLines=[];
+d.reko.forEach((rk,i)=>wrap(`${i+1}. ${rk}`,CW-18,7.6).forEach(l=>rekoLines.push(l)));
+const kH=26+kesLines.length*10.5+6+rekoLines.length*10;
+rect(M,y,CW,kH,colBlueBg,[191,219,254],.6);
+text('KESIMPULAN & REKOMENDASI PENANGANAN',M+9,y+13,8.5,'F2',[30,64,175]);
+let ky=y+25;
+kesLines.forEach(l=>{text(l,M+9,ky,7.8,'F1',[51,65,85]);ky+=10.5;});
+ky+=4;
+rekoLines.forEach(l=>{text(l,M+9,ky,7.6,'F1',[51,65,85]);ky+=10;});
+y+=kH+10;
+const chart=renderChartImage(rec);
+const maxChartH=PH-y-42;
+let cw=CW*0.84,ch=cw*(chart.h/chart.w);
+if(ch>maxChartH){ch=maxChartH;cw=ch*(chart.w/chart.h);}
+const cx=(PW-cw)/2;
+rect(cx-2,y-2,cw+4,ch+4,[255,255,255],colLine,.6);
+ops.push(`q ${num(cw)} 0 0 ${num(ch)} ${num(cx)} ${num(PH-y-ch)} cm /Im1 Do Q`);
+const fy=PH-26;
+hline(M,PW-M,fy-6,colLine,.7);
+text('Disclaimer: Hasil ini merupakan skrining awal berbasis probabilitas gejala dan BUKAN pengganti pemeriksaan laboratorium darah (Hb) atau diagnosis dokter.',PW/2,fy+3,6.8,'F3',colMut,'center');
+text('Dokumen dibuat otomatis oleh SISPAK ANEMIA - Sistem Pakar Diagnosa Anemia (Metode Naive Bayes)',PW/2,fy+12,6.8,'F1',[148,163,184],'center');
+const contentStream=ops.join(NL);
+const b64=chart.dataUrl.split(',')[1];
+const binStr=atob(b64);
+const imgBytes=new Uint8Array(binStr.length);
+for(let i=0;i<binStr.length;i++)imgBytes[i]=binStr.charCodeAt(i);
+const enc=new TextEncoder();
+const chunks=[],offsets=[0];let pos=0;
+const pushStr=s=>{const b=enc.encode(s);chunks.push(b);pos+=b.length;};
+const pushObj=(id,head,bin)=>{offsets[id]=pos;pushStr(`${id} 0 obj${NL}${head}`);if(bin){chunks.push(bin);pos+=bin.length;pushStr(`${NL}endstream${NL}`);}pushStr(`endobj${NL}`);};
+pushStr(`%PDF-1.4${NL}%âãÏÓ${NL}`);
+pushObj(1,`<< /Type /Catalog /Pages 2 0 R >>${NL}`);
+pushObj(2,`<< /Type /Pages /Kids [3 0 R] /Count 1 >>${NL}`);
+pushObj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num(PW)} ${num(PH)}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> /XObject << /Im1 8 0 R >> >> >>${NL}`);
+const csBytes=enc.encode(contentStream);
+pushObj(4,`<< /Length ${csBytes.length} >>${NL}stream${NL}`,csBytes);
+pushObj(5,`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>${NL}`);
+pushObj(6,`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>${NL}`);
+pushObj(7,`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique >>${NL}`);
+pushObj(8,`<< /Type /XObject /Subtype /Image /Width ${chart.w} /Height ${chart.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>${NL}stream${NL}`,imgBytes);
+const xrefPos=pos;
+let xref=`xref${NL}0 9${NL}0000000000 65535 f ${CRLF}`;
+for(let i=1;i<=8;i++)xref+=String(offsets[i]).padStart(10,'0')+` 00000 n ${CRLF}`;
+xref+=`trailer${NL}<< /Size 9 /Root 1 0 R >>${NL}startxref${NL}${xrefPos}${NL}%%EOF`;
+pushStr(xref);
+const out=new Uint8Array(pos);let off=0;
+chunks.forEach(c=>{out.set(c,off);off+=c.length;});
+return new Blob([out],{type:'application/pdf'});
 }
-line(M,footTop,M+CW,footTop,'#cbd5e1');
-text('Dokumen ini dibuat otomatis oleh SISPAK ANEMIA — Sistem Pakar Diagnosa Anemia Metode Naive Bayes.',PW/2,footTop+11,7,'#94a3b8',{align:'center'});
-text('DISCLAIMER: Hasil ini adalah skrining awal berbasis probabilitas dan BUKAN pengganti pemeriksaan laboratorium / dokter.',PW/2,footTop+21,7,'#94a3b8',{align:'center'});
-const b64=chart.url.split(',')[1];
-const bin=atob(b64);const imgBytes=new Uint8Array(bin.length);
-for(let i=0;i<bin.length;i++)imgBytes[i]=bin.charCodeAt(i);
-const enc=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&0xff;return u};
-const contentStr=ops.join(NL);
-const objs=[
-`1 0 obj${NL}<< /Type /Catalog /Pages 2 0 R >>${NL}endobj${NL}`,
-`2 0 obj${NL}<< /Type /Pages /Kids [3 0 R] /Count 1 >>${NL}endobj${NL}`,
-`3 0 obj${NL}<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> /XObject << /Im1 7 0 R >> >> /Contents 8 0 R >>${NL}endobj${NL}`,
-`4 0 obj${NL}<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>${NL}endobj${NL}`,
-`5 0 obj${NL}<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>${NL}endobj${NL}`,
-`6 0 obj${NL}<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>${NL}endobj${NL}`,
-[enc(`7 0 obj${NL}<< /Type /XObject /Subtype /Image /Width ${chart.w} /Height ${chart.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>${NL}stream${NL}`),imgBytes,enc(`${NL}endstream${NL}endobj${NL}`)],
-`8 0 obj${NL}<< /Length ${contentStr.length} >>${NL}stream${NL}${contentStr}${NL}endstream${NL}endobj${NL}`
-];
-const chunks=[enc(`%PDF-1.4${NL}%\xFF\xFF\xFF\xFF${NL}`)];
-let offset=chunks[0].length;
-const offsets=[0];
-objs.forEach(o=>{
-offsets.push(offset);
-if(typeof o==='string'){const b=enc(o);chunks.push(b);offset+=b.length}
-else o.forEach(p=>{chunks.push(p);offset+=p.length});
-});
-const xrefPos=offset;
-let xref=`xref${NL}0 ${objs.length+1}${NL}0000000000 65535 f ${CRLF}`;
-for(let i=1;i<=objs.length;i++)xref+=String(offsets[i]).padStart(10,'0')+` 00000 n ${CRLF}`;
-xref+=`trailer${NL}<< /Size ${objs.length+1} /Root 1 0 R >>${NL}startxref${NL}${xrefPos}${NL}%%EOF`;
-chunks.push(enc(xref));
-return new Blob(chunks,{type:'application/pdf'});
-}
-/* ================= EXPORT PDF ================= */
-function exportPDFFor(rec){
-if(!rec)return toast('Belum ada hasil diagnosa untuk di-export','error');
+function exportPDF(rec=currentResult){
+if(!rec)return toast('Belum ada hasil diagnosa untuk diexport','error');
 $('pdfBusy').classList.remove('hidden');
 setTimeout(()=>{
 try{
-const chart=renderChartImage(rec);
-const blob=buildPdf(rec,chart);
-const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-a.download=`Diagnosa_Anemia_${rec.nama.replace(/\s+/g,'_')}_${rec.tgl}.pdf`;
+const blob=buildSinglePagePDF(rec);
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;a.download=`Laporan_Diagnosa_${rec.nama.replace(/[^a-zA-Z0-9_-]/g,'_')}_${rec.tgl}.pdf`;
 document.body.appendChild(a);a.click();a.remove();
-setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-toast('PDF 1 halaman lengkap dengan grafik berhasil diunduh!','success');
-}catch(e){console.error(e);toast('Gagal membuat PDF: '+e.message,'error')}
-finally{$('pdfBusy').classList.add('hidden')}
+setTimeout(()=>URL.revokeObjectURL(url),4000);
+toast('PDF 1 halaman berhasil diunduh!','success');
+}catch(e){console.error(e);toast('Gagal membuat PDF','error');}
+finally{$('pdfBusy').classList.add('hidden');}
 },60);
 }
-function exportPDF(){exportPDFFor(currentResult)}
-function exportPDFById(id){exportPDFFor(getRiwayat().find(r=>r.id===id))}
-/* ================= CETAK 1 HALAMAN A4 ================= */
-function printRecord(rec){
+function exportPDFById(id){const r=getRiwayat().find(x=>x.id===id);if(r)exportPDF(r)}
+/* ================= PRINT 1 HALAMAN ================= */
+function cetakHasil(rec=currentResult){
 if(!rec)return toast('Belum ada hasil diagnosa untuk dicetak','error');
-const d=DIAGNOSA.find(x=>rec.hasil.startsWith(x.kode));
-const ranked=[...rec.rows].sort((a,b)=>b.pct-a.pct);
-const winAb=getAturanBayes(ranked[0].pct/100);
+const d=DIAGNOSA.find(x=>rec.hasil.startsWith(x.kode))||DIAGNOSA[0];
+const rows=rec.rows,total=rec.total;
 const chart=renderChartImage(rec);
 $('printArea').innerHTML=`
 <div class="pr-header">
-<div><h1>LAPORAN HASIL DIAGNOSA ANEMIA</h1><div style="font-size:8pt;color:#475569">Sistem Pakar Metode Teorema Bayes (Jurnal Naftali Sulardi, dkk.)</div></div>
-<div class="sub">Tanggal: <b>${fmtTgl(rec.tgl)}</b><br>ID: #${rec.id}</div>
+<div><h1>SISPAK ANEMIA</h1><div style="font-size:8pt;color:#64748b">Sistem Pakar Diagnosa Penyakit Anemia — Metode Naïve Bayes</div></div>
+<div class="sub"><b>LAPORAN HASIL DIAGNOSA</b><br>No. Reg: ID-${String(rec.id).slice(-8)} · Cetak: ${fmtTgl(todayISO())}</div>
 </div>
 <div class="pr-cols">
-<div class="pr-box">
-<h2>A. Data Pasien</h2>
-<table>
+<div class="pr-box"><h2>Data Pasien</h2><table>
 <tr><td>Nama</td><td>: <b>${esc(rec.nama)}</b></td></tr>
 <tr><td>Umur / JK</td><td>: ${rec.umur} tahun / ${esc(rec.jk)}</td></tr>
-<tr><td>WhatsApp</td><td>: ${rec.wa?waPretty(rec.wa):'—'}</td></tr>
-<tr><td>Hb / Kontrol</td><td>: ${rec.hb!=null?rec.hb+' g/dL':'—'} / ${rec.kontrol||'—'}</td></tr>
-</table>
+<tr><td>WhatsApp</td><td>: ${rec.wa?esc(waPretty(rec.wa)):'—'}</td></tr>
+<tr><td>Hb / Tgl</td><td>: ${rec.hb!=null?rec.hb+' g/dL':'—'} · ${fmtTgl(rec.tgl)}</td></tr>
+</table></div>
+<div class="pr-box blue"><h2>Hasil Diagnosa Utama</h2>
+<div style="font-size:12pt;font-weight:800;color:${d.color};margin-bottom:2pt">${esc(rec.hasil)}</div>
+<div style="font-size:8.5pt;font-weight:700">Nilai Bayes: ${(rec.pct/100).toFixed(4)} (${rec.pct}%) — ${esc(getAturanBayes(rec.pct/100).label)}</div>
+<div style="font-size:7.3pt;color:#64748b;margin-top:2pt">Aturan Bayes: ${getAturanBayes(rec.pct/100).rentang} • ${rec.gejala.length} gejala</div>
 </div>
-<div class="pr-box blue" style="border-left-color:${d.color}">
-<h2>B. Hasil Utama &amp; Aturan Bayes</h2>
-<div style="font-size:11.5pt;font-weight:800;color:${d.color}">${esc(rec.hasil)} (${rec.pct}%)</div>
-<div style="font-size:7.6pt;color:#475569;margin-top:3pt">Nilai Bayes: <b>${(ranked[0].pct/100).toFixed(4)}</b> → <b>${winAb.label}</b> (${winAb.rentang}) · ${rec.gejala.length} gejala</div>
 </div>
-</div>
-<div class="pr-sec">C. Gejala yang Dipilih (${rec.gejala.length})</div>
+<div class="pr-sec">Gejala yang Dipilih (${rec.gejala.length} Gejala)</div>
 <div class="pr-gejala">${rec.gejala.map((k,i)=>`<div><b>${k}</b> — ${esc((rec.gejalaNama||[])[i]||(GEJALA.find(g=>g.kode===k)||{}).nama||'')}</div>`).join('')}</div>
-<div class="pr-sec">D. Rincian Perhitungan Teorema Bayes &amp; Tabel 4 Aturan Bayes</div>
-<table class="pr-table">
-<thead><tr><th>Penyakit</th><th class="num">Prior P(H)</th><th class="num">Likelihood</th><th class="num">Nilai Bayes</th><th>Aturan Bayes</th><th class="num">Persentase</th></tr></thead>
-<tbody>${ranked.map((r,i)=>{const p01=r.score/rec.total,rab=getAturanBayes(p01);return`<tr class="${i===0?'win':''}"><td>${r.kode} — ${r.nama}${i===0?' ★':''}</td><td class="num">${r.prior.toFixed(2)}</td><td class="num">${r.likelihood.toFixed(6)}</td><td class="num">${p01.toFixed(4)}</td><td style="color:${r.color};font-weight:700">${rab.label}</td><td class="num" style="color:${r.color}">${r.pct.toFixed(2)}%</td></tr>`;}).join('')}</tbody>
-</table>
-<div class="pr-formula">Rumus: P(H|X) = [P(X|H) × P(H)] / P(X) · Evidence P(X) = ${rec.total.toFixed(8)} · Aturan Bayes: 0–0.2 Tidak ada | 0.3–0.4 Mungkin | 0.5–0.6 Kemungkinan Besar | 0.7–0.8 Hampir Pasti | 0.9–1 Pasti</div>
-<div class="pr-kesimpulan" style="border-left:2.5pt solid ${d.color}">
-<div class="dx" style="color:${d.color}">E. Kesimpulan &amp; Rekomendasi — ${esc(rec.hasil)} (${winAb.label})</div>
+<div class="pr-sec">Perhitungan Probabilitas Naïve Bayes</div>
+<table class="pr-table"><thead><tr><th>Kategori</th><th class="num">Prior</th><th class="num">Likelihood</th><th class="num">Skor</th><th class="num">Probabilitas</th><th class="num">Aturan Bayes</th></tr></thead>
+<tbody>${rows.map(r=>{const p01=r.score/total;const rab=getAturanBayes(p01);return`<tr class="${rec.hasil.startsWith(r.kode)?'win':''}">
+<td>${r.kode} — ${r.nama}</td><td class="num">${r.prior.toFixed(4)}</td><td class="num">${r.likelihood.toFixed(6)}</td>
+<td class="num">${r.score.toFixed(8)}</td><td class="num" style="color:${rec.hasil.startsWith(r.kode)?d.color:'inherit'}">${p01.toFixed(4)} (${r.pct.toFixed(2)}%)</td><td class="num">${rab.label}</td></tr>`;}).join('')}</tbody></table>
+<div class="pr-formula">Rumus: P(H|X) = [P(X|H) × P(H)] / P(X) · Total Evidence P(X) = ${total.toFixed(8)}</div>
+<div class="pr-kesimpulan">
+<div class="dx" style="color:${d.color}">Kesimpulan &amp; Rekomendasi Penanganan</div>
 <p>${esc(d.kesimpulan)}</p>
-<ol>${d.reko.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>
-${rec.catatan?`<p style="margin-top:4pt;font-style:italic">Catatan klinis: ${esc(rec.catatan)}</p>`:''}
-<div class="pr-chart"><img id="prChartImg" src="${chart.url}" alt="Grafik distribusi"></div>
-<div class="pr-foot">SISPAK ANEMIA — Sistem Pakar Diagnosa Anemia Metode Teorema Bayes · DISCLAIMER: Hasil ini adalah skrining awal berbasis probabilitas dan BUKAN pengganti pemeriksaan laboratorium / dokter.</div>`;
-const img=$('prChartImg');
-const go=()=>setTimeout(()=>window.print(),80);
-if(img.complete)go();else img.onload=go;
+<ol>${d.reko.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+</div>
+<div class="pr-chart"><img src="${chart.dataUrl}" alt="Distribusi Diagnosa"></div>
+<div class="pr-foot">Disclaimer: Hasil ini merupakan skrining awal berbasis probabilitas gejala dan <b>BUKAN</b> pengganti pemeriksaan laboratorium darah (Hb) atau diagnosis dokter.<br>Dokumen dibuat otomatis oleh SISPAK ANEMIA — Sistem Pakar Diagnosa Anemia (Metode Naïve Bayes)</div>`;
+setTimeout(()=>window.print(),120);
 }
-function cetakHasil(){printRecord(currentResult)}
-function cetakById(id){printRecord(getRiwayat().find(r=>r.id===id))}
-/* ================= TEKS RINGKASAN / WA / TXT / CSV / BACKUP ================= */
+function cetakById(id){const r=getRiwayat().find(x=>x.id===id);if(r)cetakHasil(r)}
+/* ================= SHARE / SALIN / TXT / CSV ================= */
 function summaryText(rec){
 const d=DIAGNOSA.find(x=>rec.hasil.startsWith(x.kode))||DIAGNOSA[0];
 const ab=getAturanBayes(rec.pct/100);
-return `Halo ${rec.nama}, berikut ringkasan hasil skrining anemia Anda:${NL}${NL}`+
-`*HASIL SKRINING ANEMIA — SISPAK ANEMIA*${NL}`+
-`• Nama: ${rec.nama} (${rec.umur} th, ${rec.jk})${NL}`+
-`• Tanggal: ${rec.tgl}${rec.hb!=null?NL+'• Kadar Hb: '+rec.hb+' g/dL':''}${NL}`+
-`• Gejala (${rec.gejala.length}): ${rec.gejala.join(', ')}${NL}`+
-`• *Hasil: ${rec.hasil} (${rec.pct}%)*${NL}`+
-`• Nilai Bayes: ${(rec.pct/100).toFixed(2)} — *${ab.label}*${NL}${NL}`+
-`*Kesimpulan:*${NL}${d.kesimpulan}${NL}${NL}`+
-`*Rekomendasi:*${NL}`+d.reko.map((x,i)=>`${i+1}. ${x}`).join(NL)+
-`${rec.kontrol?NL+NL+'• Jadwal kontrol: '+rec.kontrol:''}${NL}${NL}`+
-`_Catatan: Hasil ini merupakan skrining awal berbasis metode Teorema Bayes (Jurnal Naftali Sulardi, dkk.) dan bukan pengganti pemeriksaan laboratorium (Hb) atau konsultasi dokter._`;
+return`*HASIL SKRINING ANEMIA — SISPAK ANEMIA*${NL}`+
+`Pasien: ${rec.nama} (${rec.umur} th, ${rec.jk})${NL}`+
+(rec.wa?`WhatsApp: ${waPretty(rec.wa)}${NL}`:'')+
+`Tanggal: ${rec.tgl}${rec.hb!=null?' | Hb: '+rec.hb+' g/dL':''}${NL}`+
+`Hasil: *${rec.hasil}* (${rec.pct}%)${NL}`+
+`Aturan Bayes: *${ab.label}* (Nilai ${(rec.pct/100).toFixed(4)} | Rentang ${ab.rentang})${NL}`+
+`Gejala (${rec.gejala.length}): ${rec.gejala.map((k,i)=>k+' '+((rec.gejalaNama||[])[i]||'')).join(', ')}${NL}`+
+`Rekomendasi utama: ${d.reko[0]}${NL}`+
+`_Catatan: Skrining awal berbasis gejala (Jurnal Naftali Sulardi, dkk.), bukan diagnosis dokter._`;
 }
-function shareWAFor(rec,usePhone){
+function openWaWithText(phone,txt){
+const base=phone?`https://wa.me/${phone}`:'https://wa.me/';
+window.open(base+'?text='+encodeURIComponent(txt),'_blank','noopener');
+}
+async function shareWA(rec=currentResult){
 if(!rec)return toast('Belum ada hasil diagnosa untuk dibagikan','error');
-const txt=encodeURIComponent(summaryText(rec));
-const url=(usePhone&&rec.wa)?`https://wa.me/${rec.wa}?text=${txt}`:`https://wa.me/?text=${txt}`;
-window.open(url,'_blank','noopener');
-}
-function shareWA(){if(!currentResult)return toast('Belum ada hasil diagnosa','error');if(!currentResult.wa)return toast('Nomor WhatsApp pasien belum diisi, gunakan tombol WA Tanpa Nomor','info');shareWAFor(currentResult,true)}
-function shareWAGeneric(){shareWAFor(currentResult,false)}
-function waById(id){const r=getRiwayat().find(x=>x.id===id);if(r)shareWAFor(r,!!r.wa)}
-function copySummaryFor(rec){
-if(!rec)return toast('Belum ada hasil diagnosa','error');
 const txt=summaryText(rec);
-const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
-document.body.appendChild(ta);ta.select();
-try{document.execCommand('copy');toast('Ringkasan diagnosa disalin ke clipboard','success')}
-catch(e){toast('Gagal menyalin teks','error')}
+if(rec.wa&&waValid(rec.wa)){
+openWaWithText(rec.wa,txt);
+toast('Membuka WhatsApp pasien ('+waPretty(rec.wa)+')…','info');
+return;
+}
+const ok=await uiConfirm({title:'Nomor WhatsApp belum diisi',text:'Pasien ini belum memiliki nomor WhatsApp tersimpan. Ingin membuka WhatsApp dan memilih kontak secara manual?',ok:'Buka WhatsApp',danger:false,icon:'wa'});
+if(ok)openWaWithText('',txt);
+}
+function shareWAGeneric(rec=currentResult){
+if(!rec)return toast('Belum ada hasil diagnosa untuk dibagikan','error');
+openWaWithText('',summaryText(rec));
+}
+function waById(id){const r=getRiwayat().find(x=>x.id===id);if(r)shareWA(r)}
+function copySummary(rec=currentResult){
+if(!rec)return toast('Belum ada hasil diagnosa untuk disalin','error');
+const txt=summaryText(rec).replace(/\*/g,'').replace(/_/g,'');
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(txt).then(()=>toast('Ringkasan disalin ke papan klip','success')).catch(()=>fallbackCopy(txt));
+}else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+try{document.execCommand('copy');toast('Ringkasan disalin ke papan klip','success');}catch(e){toast('Gagal menyalin','error');}
 ta.remove();
 }
-function copySummary(){copySummaryFor(currentResult)}
-function copyById(id){copySummaryFor(getRiwayat().find(r=>r.id===id))}
-function downloadLaporan(){
-if(!currentResult)return toast('Belum ada hasil diagnosa','error');
+function copyById(id){const r=getRiwayat().find(x=>x.id===id);if(r)copySummary(r)}
+function downloadLaporan(rec=currentResult){
+if(!rec)return toast('Belum ada hasil diagnosa untuk diunduh','error');
+const d=DIAGNOSA.find(x=>rec.hasil.startsWith(x.kode))||DIAGNOSA[0];
+const ab=getAturanBayes(rec.pct/100);
+const txt=`=====================================================${NL}  LAPORAN HASIL DIAGNOSA ANEMIA (METODE NAÏVE BAYES)${NL}  Rujukan: Jurnal Naftali Sulardi, dkk.${NL}=====================================================${NL}`+
+`Nama Pasien     : ${rec.nama}${NL}Umur            : ${rec.umur} tahun${NL}Jenis Kelamin   : ${rec.jk}${NL}WhatsApp        : ${rec.wa?waPretty(rec.wa):'-'}${NL}Kadar Hb        : ${rec.hb!=null?rec.hb+' g/dL':'-'}${NL}Tanggal Diagnosa: ${rec.tgl}${NL}`+
+`-----------------------------------------------------${NL}GEJALA YANG DIPILIH (${rec.gejala.length} gejala):${NL}`+
+rec.gejala.map((k,i)=>`  - [${k}] ${rec.gejalaNama[i]}`).join(NL)+
+`${NL}-----------------------------------------------------${NL}HASIL DIAGNOSA  : ${rec.hasil}${NL}PROBABILITAS    : ${rec.pct}% (Nilai Bayes: ${(rec.pct/100).toFixed(4)})${NL}ATURAN BAYES    : ${ab.label} (Rentang ${ab.rentang})${NL}`+
+`-----------------------------------------------------${NL}RINCIAN PROBABILITAS:${NL}`+
+rec.rows.map(r=>`  ${r.kode} - ${r.nama.padEnd(28)}: ${(r.pct/100).toFixed(4)} (${r.pct}%) [${getAturanBayes(r.pct/100).label}]`).join(NL)+
+`${NL}-----------------------------------------------------${NL}KESIMPULAN:${NL}${d.kesimpulan}${NL}${NL}REKOMENDASI:${NL}`+
+d.reko.map((x,i)=>`  ${i+1}. ${x}`).join(NL)+
+`${NL}=====================================================${NL}Disclaimer: Hasil ini bersifat indikatif dan bukan pengganti diagnosis dokter.${NL}`;
 const a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([summaryText(currentResult)],{type:'text/plain;charset=utf-8'}));
-a.download=`Laporan_Anemia_${currentResult.nama.replace(/\s+/g,'_')}_${currentResult.tgl}.txt`;
-a.click();toast('Laporan .txt berhasil diunduh','success');
-}
-function backupJSON(){
-const data={app:'SISPAK_ANEMIA',exportedAt:new Date().toISOString(),totalDx:getDx(),riwayat:getRiwayat()};
-const a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-a.download=`Backup_SISPAK_ANEMIA_${todayISO()}.json`;
-a.click();toast('Backup JSON berhasil diunduh','success');
-}
-function restoreJSON(e){
-const f=e.target.files[0];if(!f)return;
-const reader=new FileReader();
-reader.onload=ev=>{
-try{
-const parsed=JSON.parse(ev.target.result);
-const arr=Array.isArray(parsed)?parsed:(parsed.riwayat||[]);
-if(!arr.length)return toast('File backup kosong atau format tidak sesuai','error');
-const normed=arr.map(normRec);
-saveRiwayat(normed);
-if(parsed.totalDx)localStorage.setItem(KEY_DX,String(Math.max(getDx(),parsed.totalDx,normed.length)));
-rwPage=1;renderRiwayat();updateLandingStats();
-if($('view-dashboard').classList.contains('active'))loadDashboard();
-toast(`${normed.length} data riwayat berhasil dipulihkan`,'success');
-}catch(err){toast('File JSON tidak valid','error')}
-e.target.value='';
-};
-reader.readAsText(f);
+a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+a.download=`Laporan_Anemia_${rec.nama.replace(/\s+/g,'_')}_${rec.tgl}.txt`;
+a.click();toast('File laporan .txt diunduh','success');
 }
 function exportCSV(){
 const rw=getRiwayat();
-if(!rw.length)return toast('Tidak ada riwayat untuk di-export','info');
-const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-const head=['ID','Nama','Umur','Jenis Kelamin','WhatsApp','Tanggal','Hb (g/dL)','Jumlah Gejala','Kode Gejala','Hasil Diagnosa','Probabilitas (%)','Aturan Bayes','PYK01 (%)','PYK02 (%)','PYK03 (%)','Status Periksa','Jadwal Kontrol','Kontrol Selesai','Catatan'];
-const rows=rw.map(r=>{
-const g=k=>(r.rows.find(x=>x.kode===k)||{}).pct??'';
-const ab=getAturanBayes(r.pct/100).label;
-return[r.id,r.nama,r.umur,r.jk,r.wa?waPretty(r.wa):'',r.tgl,r.hb??'',r.gejala.length,r.gejala.join('; '),r.hasil,r.pct,ab,g('PYK01'),g('PYK02'),g('PYK03'),r.status,r.kontrol||'',r.kontrolDone?'Ya':'Tidak',r.catatan].map(q).join(',');
+if(!rw.length)return toast('Belum ada riwayat untuk diexport','error');
+const escC=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+const head=['ID','Nama','Umur','Jenis Kelamin','WhatsApp','Hb (g/dL)','Tanggal','Jumlah Gejala','Kode Gejala','Hasil Diagnosa','Probabilitas (%)','Nilai Bayes','Aturan Bayes','Status Periksa','Jadwal Kontrol','Catatan'];
+const lines=[head.map(escC).join(',')];
+rw.forEach(r=>{
+const p01=+(r.pct/100).toFixed(4);
+const ab=getAturanBayes(p01).label;
+lines.push([r.id,r.nama,r.umur,r.jk,r.wa||'',r.hb??'',r.tgl,r.gejala.length,r.gejala.join('; '),r.hasil,r.pct,p01,ab,r.status==='sudah'?'Sudah':'Belum',r.kontrol||'',r.catatan||''].map(escC).join(','));
 });
-const csv='\uFEFF'+[head.map(q).join(','),...rows].join(CRLF);
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-a.download=`Riwayat_Diagnosa_Anemia_${todayISO()}.csv`;a.click();
-toast('File CSV berhasil diunduh','success');
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join(CRLF)],{type:'text/csv;charset=utf-8'}));
+a.download=`riwayat-anemia-${todayISO()}.csv`;
+a.click();toast('File CSV berhasil diunduh!','success');
+}
+/* ================= BACKUP & RESTORE ================= */
+function backupJSON(){
+const data={app:'SISPAK ANEMIA',version:'4.0',exportedAt:new Date().toISOString(),totalDiagnosa:getDx(),riwayat:getRiwayat()};
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+a.download=`sispak-anemia-backup-${todayISO()}.json`;a.click();
+toast('Backup JSON berhasil diunduh!','success');
+}
+async function restoreJSON(ev){
+const f=ev.target.files[0];ev.target.value='';if(!f)return;
+try{
+const parsed=JSON.parse(await f.text());
+const list=Array.isArray(parsed)?parsed:parsed.riwayat;
+if(!Array.isArray(list))throw new Error();
+const ok=await uiConfirm({title:'Restore data backup?',text:`File berisi ${list.length} riwayat diagnosa. Data saat ini akan diganti dengan data backup.`,ok:'Ya, restore',danger:false,icon:'upload'});
+if(!ok)return;
+const norm=list.map(normRec);
+saveRiwayat(norm);
+if(parsed.totalDiagnosa)localStorage.setItem(KEY_DX,String(parsed.totalDiagnosa));
+rwPage=1;renderRiwayat();updateLandingStats();loadDashboard();
+toast(`${norm.length} data berhasil direstore!`,'success');
+}catch(e){uiAlert('File Tidak Valid','Pastikan file yang dipilih adalah backup JSON resmi dari SISPAK ANEMIA.')}
 }
 /* ================= ALAT KLINIS ================= */
 function calcHb(){
 const jk=$('hbJK').value,umur=+$('hbUmur').value,hb=+$('hbVal').value,hamil=$('hbHamil').value==='1';
-if(!hb||hb<1||hb>25)return uiAlert('Nilai Hb Tidak Valid','Masukkan kadar Hb antara 1 – 25 g/dL.');
-const res=hbClassify(hb,jk,umur,hamil);
+if(!hb||hb<1||hb>25)return uiAlert('Hb Tidak Valid','Masukkan kadar Hb antara 1–25 g/dL.');
+if(!umur||umur<1||umur>120)return uiAlert('Umur Tidak Valid','Masukkan umur 1–120 tahun.');
+const c=hbClassify(hb,jk,umur,hamil);
+const diff=+(hb-c.normal).toFixed(1);
 const box=$('hbResult');box.classList.remove('hidden');
-box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-<div><b style="font-size:1.1rem;color:${res.color}">${res.label}</b><p style="color:var(--muted);font-size:.86rem;margin-top:4px">Kadar terukur: <b>${hb} g/dL</b> · Batas normal WHO: <b>≥ ${res.normal} g/dL</b></p></div>
-<span class="pill" style="background:${res.color}">${res.risk}</span></div>`;
+box.innerHTML=`<div class="result-head" style="margin-bottom:10px"><b style="font-size:1.1rem;color:${c.color}">${c.label}</b><span class="pill" style="background:${c.color}">${c.risk}</span></div>
+<p style="color:var(--muted);font-size:.88rem">Hb terukur: <b style="color:var(--text)">${hb} g/dL</b> · Batas normal WHO untuk profil ini: <b style="color:var(--text)">≥ ${c.normal} g/dL</b> (${diff>=0?'+'+diff:diff} g/dL).
+${c.kode==='NORMAL'?'Kadar hemoglobin berada dalam rentang normal WHO.':'Kadar hemoglobin di bawah ambang normal WHO. Disarankan konsultasi ke dokter untuk evaluasi penyebab (PYK01 Aplastik, PYK02 Defisiensi Besi, atau PYK03 Kronis).'}</p>`;
 }
 function hbToDiagnosa(){
-const hb=$('hbVal').value;
-if(!hb)return uiAlert('Kadar Hb Kosong','Masukkan nilai Hb terlebih dahulu.');
-goView('diagnosa');
-setTimeout(()=>{$('inHb').value=hb;$('inJK').value=$('hbJK').value;$('inUmur').value=$('hbUmur').value;saveDraft();toast('Nilai Hb disalin ke formulir diagnosa','success')},160);
+const v=$('hbVal').value;
+if(!v)return toast('Isi nilai Hb terlebih dahulu','info');
+$('inHb').value=v;$('inJK').value=$('hbJK').value;$('inUmur').value=$('hbUmur').value;
+goView('diagnosa');toast('Profil & Hb disalin ke formulir diagnosa','success');
 }
 function calcIndices(){
 const hb=+$('ixHb').value,rbc=+$('ixRbc').value,hct=+$('ixHct').value;
-if(!hb||!rbc||!hct)return uiAlert('Parameter Belum Lengkap','Isi Hemoglobin, Eritrosit, dan Hematokrit.');
-const mcv=(hct*10)/rbc,mch=(hb*10)/rbc,mchc=(hb/hct)*100;
-const morf=mcv<80?'Mikrositik (MCV < 80 fL — khas defisiensi zat besi)':mcv>100?'Makrositik (MCV > 100 fL — khas defisiensi B12/Folat)':'Normositik (MCV 80–100 fL — umum pada anemia kronis / aplastik)';
+if(!hb||!rbc||!hct||hb<1||hb>25||rbc<.5||rbc>10||hct<5||hct>70)return uiAlert('Input Tidak Lengkap / Tidak Valid','Isi Hb (1–25), Eritrosit (0.5–10), dan Hematokrit (5–70) dengan nilai yang wajar.');
+const mcv=+(hct*10/rbc).toFixed(1);
+const mch=+(hb*10/rbc).toFixed(1);
+const mchc=+(hb*100/hct).toFixed(1);
+const morph=mcv<80?['Mikrositik (MCV < 80 fL)','sering terkait defisiensi zat besi (PYK02) atau thalasemia','var(--orange)']:mcv<=100?['Normositik (MCV 80–100 fL)','sering terkait anemia penyakit kronis (PYK03), aplastik (PYK01), atau perdarahan akut','var(--blue)']:['Makrositik (MCV > 100 fL)','sering terkait defisiensi vitamin B12 atau asam folat','var(--purple)'];
 const box=$('ixResult');box.classList.remove('hidden');
-box.innerHTML=`<div class="stat-tiles">
-<div class="tile"><b style="color:var(--blue)">${mcv.toFixed(1)} fL</b><span>MCV (Normal: 80–100)</span></div>
-<div class="tile"><b style="color:var(--purple)">${mch.toFixed(1)} pg</b><span>MCH (Normal: 27–33)</span></div>
-<div class="tile"><b style="color:var(--green)">${mchc.toFixed(1)} g/dL</b><span>MCHC (Normal: 32–36)</span></div>
-</div><p style="margin-top:12px;font-size:.88rem;color:var(--muted)"><b>Interpretasi Morfologi:</b> ${morf}</p>`;
+box.innerHTML=`<div class="stat-tiles" style="margin-top:0">
+<div class="tile"><b style="color:var(--blue)">${mcv} fL</b><span>MCV (normal 80–100)</span></div>
+<div class="tile"><b style="color:var(--purple)">${mch} pg</b><span>MCH (normal 27–33)</span></div>
+<div class="tile"><b style="color:var(--green)">${mchc} g/dL</b><span>MCHC (normal 32–36)</span></div>
+</div>
+<p style="color:var(--muted);font-size:.86rem;margin-top:14px">Morfologi eritrosit: <b style="color:${morph[2]}">${morph[0]}</b> — ${morph[1]}.</p>`;
 }
 function calcConvert(){
 const v=+$('cvVal').value,u=$('cvUnit').value;
-if(!v||v<=0)return uiAlert('Nilai Tidak Valid','Masukkan angka positif.');
-let gdl=u==='gdL'?v:u==='gL'?v/10:v*1.611;
-const gl=gdl*10,mmol=gdl/1.611;
+if(!v||v<=0)return uiAlert('Nilai Tidak Valid','Masukkan nilai positif.');
+const gdl=u==='gdL'?v:u==='gL'?v/10:v*1.611;
 const box=$('cvResult');box.classList.remove('hidden');
-box.innerHTML=`<div class="stat-tiles">
-<div class="tile"><b style="color:var(--blue)">${gdl.toFixed(2)}</b><span>g/dL</span></div>
-<div class="tile"><b style="color:var(--purple)">${gl.toFixed(1)}</b><span>g/L</span></div>
-<div class="tile"><b style="color:var(--green)">${mmol.toFixed(2)}</b><span>mmol/L</span></div>
+box.innerHTML=`<div class="stat-tiles" style="margin-top:0">
+<div class="tile"><b style="color:var(--blue)">${gdl.toFixed(2)}</b><span>g/dL (standar RI / AS)</span></div>
+<div class="tile"><b style="color:var(--purple)">${(gdl*10).toFixed(1)}</b><span>g/L (SI / Eropa)</span></div>
+<div class="tile"><b style="color:var(--green)">${(gdl/1.611).toFixed(2)}</b><span>mmol/L (SI molar)</span></div>
 </div>`;
 }
+const IRON_TABLE={'11':[11,'Bayi 6–11 bulan'],'7':[7,'Anak 1–3 tahun'],'10':[10,'Anak 4–9 tahun'],'8':[8,'Anak 10–12 tahun'],'11L':[11,'Laki-laki 13–15 tahun'],'15P':[15,'Perempuan 13–15 tahun'],'13L':[13,'Laki-laki 16–18 tahun'],'15P2':[15,'Perempuan 16–18 tahun'],'9L':[9,'Laki-laki 19–29 tahun'],'18P':[18,'Perempuan 19–29 tahun'],'9L2':[9,'Laki-laki 30–49 tahun'],'18P2':[18,'Perempuan 30–49 tahun'],'9L3':[9,'Laki-laki 50–64 tahun'],'8P':[8,'Perempuan 50–64 tahun'],'9L4':[9,'Laki-laki 65+ tahun'],'8P2':[8,'Perempuan 65+ tahun'],'24':[24,'Ibu hamil (rata-rata trimester 2–3)'],'23':[23,'Ibu menyusui']};
 function calcIron(){
-const raw=$('feGroup').value;
-const mg=parseInt(raw,10);
+const[mg,lbl]=IRON_TABLE[$('feGroup').value];
 const box=$('feResult');box.classList.remove('hidden');
-box.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-<div><b style="font-size:1.3rem;color:var(--purple)">${mg} mg / hari</b><p style="color:var(--muted);font-size:.86rem;margin-top:4px">Setara ± ${Math.ceil(mg/2.7)} porsi daging sapi (100g) atau ${Math.ceil(mg/3.5)} mangkuk bayam matang disertai Vitamin C.</p></div>
-<span class="pill" style="background:var(--grad)">AKG 2019</span></div>`;
+box.innerHTML=`<div class="result-head" style="margin-bottom:8px"><b>${lbl}</b><span class="pill" style="background:var(--purple)">${mg} mg / hari</span></div>
+<p style="color:var(--muted);font-size:.85rem">Setara ±${Math.ceil(mg/2.6)} porsi (100 g) daging sapi tanpa lemak, atau ±${Math.ceil(mg/2.7)} porsi (100 g) bayam masak + sumber vitamin C untuk membantu penyerapan.</p>`;
 }
-/* ================= RENDER METODOLOGI ================= */
-function renderMetode(){
-const mp=$('mthPrior');if(!mp)return;
-mp.innerHTML=DIAGNOSA.map(d=>`<div class="dist-item">
-<span class="color-dot" style="background:${d.color}"></span>
-<span class="name">${d.kode} — ${d.nama}<small>${d.risk}</small></span>
-<span class="share">Prior P(H)</span>
-<span class="count" style="color:${d.color}">${(d.prior*100).toFixed(1)}%</span>
-<span class="dist-bar"><span class="dist-bar-fill" style="display:block;width:${d.prior*100}%;background:${d.color}"></span></span>
-</div>`).join('');
-const badge=(v,rule)=>{
-const bg=rule?'rgba(16,185,129,.22);color:#6ee7b7':'rgba(148,163,184,.14);color:var(--muted)';
-return`<span class="lvl" style="background:${bg}">${rule?'✓ ':''}${v.toFixed(2)}</span>`;
+/* ================= INIT HALAMAN METODE ================= */
+function renderMetodeMatrix(){
+const q=($('mthRuleSearch')?$('mthRuleSearch').value:'').toLowerCase();
+const flt=$('mthRuleFilter')?$('mthRuleFilter').value:'all';
+const filtered=GEJALA.map((g,i)=>({g,i,s:SUMBER_GEJALA[i]})).filter(({g,i,s})=>{
+const okQ=!q||g.kode.toLowerCase().includes(q)||g.nama.toLowerCase().includes(q)||s.rules.join(' ').toLowerCase().includes(q);
+let okF=true;
+if(flt==='PYK01')okF=DATA_RULE.PYK01[i]===1;
+else if(flt==='PYK02')okF=DATA_RULE.PYK02[i]===1;
+else if(flt==='PYK03')okF=DATA_RULE.PYK03[i]===1;
+else if(flt==='spesifik')okF=s.spesifik;
+return okQ&&okF;
+});
+const badgeCell=(ruleOn,val)=>{
+if(!ruleOn)return`<span class="lvl lvl-lo">— (${val.toFixed(2)})</span>`;
+if(val>=0.80)return`<span class="lvl lvl-hi">✓ ${val.toFixed(2)}</span>`;
+return`<span class="lvl lvl-md">✓ ${val.toFixed(2)}</span>`;
 };
-$('mthMatrix').innerHTML=`<thead><tr><th>Gejala (Tabel 2)</th>${DIAGNOSA.map(d=>`<th>${d.kode}<br>${d.nama}</th>`).join('')}</tr></thead>
-<tbody>${GEJALA.map((g,i)=>`<tr><td><b style="color:var(--purple);font-family:Consolas,monospace">${g.kode}</b> ${g.nama}</td>${DIAGNOSA.map(d=>`<td>${badge(LIKELIHOOD[d.kode][i],DATA_RULE[d.kode][i])}</td>`).join('')}</tr>`).join('')}</tbody>`;
-const mb=$('mthBayesRule');
-if(mb){
-mb.innerHTML=`<thead><tr><th>No</th><th>Nilai Bayes</th><th>Teorema Bayes (Interpretasi)</th></tr></thead>
-<tbody>${ATURAN_BAYES.map(a=>`<tr><td>${a.no}</td><td><b>${a.rentang}</b></td><td style="text-align:left"><span class="lvl" style="background:${a.color}26;color:${a.color}">${a.label}</span></td></tr>`).join('')}</tbody>`;
+$('mthMatrix').innerHTML=`<thead><tr><th>Kode</th><th>Nama Gejala (Tabel 2)</th><th>Sifat Bobot</th><th>PYK01<br><small style="font-weight:400;opacity:.85">Anemia Aplastik</small></th><th>PYK02<br><small style="font-weight:400;opacity:.85">Defisiensi Besi</small></th><th>PYK03<br><small style="font-weight:400;opacity:.85">Anemia Kronis</small></th></tr></thead>
+<tbody>${filtered.length?filtered.map(({g,i,s})=>{
+const tag=s.spesifik
+?`<span class="rule-badge" style="background:rgba(16,185,129,.18);color:var(--green)">Spesifik (${s.rules[0]})</span>`
+:`<span class="rule-badge" style="background:rgba(59,130,246,.16);color:var(--blue)">Bersama (${s.rules.length} penyakit)</span>`;
+return`<tr><td><b style="color:var(--purple);font-family:Consolas,monospace">${g.kode}</b></td><td>${g.nama}</td><td>${tag}</td>
+<td>${badgeCell(DATA_RULE.PYK01[i],LIKELIHOOD.PYK01[i])}</td>
+<td>${badgeCell(DATA_RULE.PYK02[i],LIKELIHOOD.PYK02[i])}</td>
+<td>${badgeCell(DATA_RULE.PYK03[i],LIKELIHOOD.PYK03[i])}</td></tr>`;
+}).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">Tidak ada gejala yang cocok dengan filter.</td></tr>`}</tbody>
+<tfoot><tr><td colspan="3">Total Gejala Aktif (✓) per Penyakit</td><td>12 / 18 Gejala</td><td>10 / 18 Gejala</td><td>9 / 18 Gejala</td></tr></tfoot>`;
 }
-const exIdx=[0,5,14]; // G01, G06, G15 (khas PYK02)
+
+(function initMetode(){
+$('mthPrior').innerHTML=DIAGNOSA.map(d=>`<div class="dist-item"><span class="color-dot" style="background:${d.color}"></span>
+<span class="name">${d.kode} — ${d.nama}<small>${d.risk}</small></span><span class="share">Prior P(H)</span>
+<span class="count" style="color:${d.color}">${d.prior.toFixed(4)}</span>
+<span class="dist-bar"><span class="dist-bar-fill" style="display:block;width:${d.prior*100}%;background:${d.color}"></span></span></div>`).join('');
+
+renderMetodeMatrix();
+
+const ruleHtml=`<thead><tr><th>No</th><th>Nilai Probabilitas Bayes</th><th>Keterangan / Tingkat Kepastian</th></tr></thead>
+<tbody>${ATURAN_BAYES.map(a=>`<tr><td>${a.no}</td><td><b>${a.rentang}</b></td><td><span class="pill" style="background:${a.color}">${a.label}</span></td></tr>`).join('')}</tbody>`;
+$('mthBayesRule').innerHTML=ruleHtml;
+
+const exIdx=[0,5,14]; // G01, G06, G15
 const{rows,total}=computeNB(exIdx);
 const ranked=[...rows].sort((a,b)=>b.pct-a.pct);
-$('mthExample').innerHTML=
-`<div class="calc-step"><h4>${ic('list')} 1. Bukti Teramati</h4><div class="formula-box">X = { G01, G06, G15 }</div></div>`+
-`<div class="calc-step"><h4>${ic('calc')} 2. Skor Tiap Penyakit = P(X|H) × P(H)</h4>`+
-ranked.map(r=>`<div class="math-row"><span class="label" style="color:${r.color};font-weight:700">${r.kode} ${r.nama}</span>
-<span class="value">${r.likes.map(x=>x.toFixed(2)).join(' × ')} × ${r.prior.toFixed(4)} = ${r.score.toFixed(6)}</span></div>`).join('')+`</div>`+
-`<div class="calc-step"><h4>${ic('sigma')} 3. Evidence Total P(X)</h4>
-<div class="formula-box">P(X) = ${ranked.map(r=>r.score.toFixed(6)).join(' + ')} = <span style="color:var(--green)">${total.toFixed(6)}</span></div></div>`+
-`<div class="calc-step"><h4>${ic('percent')} 4. Posterior P(H|X) &amp; Aturan Bayes</h4>`+
-ranked.map((r,i)=>{const p01=r.score/total,ab=getAturanBayes(p01);return`<div class="math-row ${i===0?'highlight':''}"><span class="label">#${i+1} ${r.kode} ${r.nama}</span>
-<span class="value">${p01.toFixed(4)} (${r.pct.toFixed(2)}%) → <span style="color:${r.color}">${ab.label}</span></span></div>`;}).join('')+`</div>`;
-}
-function simBayes(){
-const p=+$('simPrior').value,l=+$('simLike').value,e=+$('simEvid').value;
-if(!p||p<=0||p>1)return uiAlert('Prior Tidak Valid','Masukkan P(H) antara 0.001 – 1.');
-if(!l||l<=0||l>1)return uiAlert('Likelihood Tidak Valid','Masukkan P(X|H) antara 0.0001 – 1.');
-if(!e||e<=0)return uiAlert('Evidence Tidak Valid','Masukkan P(X) > 0.');
-const num=l*p,post=num/e,pct=post*100;
-const box=$('simOut');box.classList.remove('hidden');
-box.innerHTML=`
-<div class="sim-line"><span class="k">Pembilang P(X|H) × P(H)</span><span class="v">${l.toFixed(4)} × ${p.toFixed(4)} = ${num.toFixed(6)}</span></div>
-<div class="sim-line"><span class="k">Pembagi Evidence P(X)</span><span class="v">${e.toFixed(6)}</span></div>
-<div class="sim-line"><span class="k">Posterior P(H|X)</span><span class="v" style="color:${pct>100?'var(--red)':'var(--green)'};font-size:1rem">${post.toFixed(6)} (${pct.toFixed(2)}%)</span></div>
-${pct>100?'<p class="explanation" style="color:var(--red)">Catatan: hasil melebihi 100% karena P(X) lebih kecil dari P(X|H)×P(H). Pada kasus nyata, P(X) adalah jumlah skor semua kategori sehingga selalu ≥ pembilang.</p>':''}`;
-}
-function toggleMthFaq(btn){
-const item=btn.parentElement,body=item.querySelector('.qa-a');
-const open=item.classList.toggle('open');
-body.style.maxHeight=open?body.scrollHeight+'px':'0';
-}
+const win=ranked[0];
+const winRule=getAturanBayes(win.score/total);
+let h=`<div class="calc-step"><h4>1. Bukti yang diamati</h4><div class="formula-box">X = { G01, G06, G15 }</div></div>`;
+h+=`<div class="calc-step"><h4>2. Skor tiap penyakit — P(X|H) × P(H)</h4>`;
+ranked.forEach(r=>{
+h+=`<div class="math-row"><span class="label" style="color:${r.color}"><b>${r.kode} — ${r.nama}</b></span>
+<span class="value">(${r.likes.map(l=>l.toFixed(2)).join(' × ')}) × ${r.prior.toFixed(4)} = <b>${r.score.toFixed(8)}</b></span></div>`;
+});
+h+=`</div><div class="calc-step"><h4>3. Evidence P(X) &amp; Normalisasi ke Aturan Bayes (Tabel 4)</h4>
+<div class="math-row"><span class="label">P(X) = jumlah seluruh skor</span><span class="value">${total.toFixed(8)}</span></div>`;
+ranked.forEach(r=>{
+const p01=r.score/total;
+const rab=getAturanBayes(p01);
+h+=`<div class="math-row ${r===win?'highlight':''}"><span class="label">${r.kode} — ${r.nama}</span><span class="value">${p01.toFixed(4)} (${r.pct.toFixed(2)}%) → ${rab.label}</span></div>`;
+});
+h+=`<p class="explanation">Hasil: <b>${win.kode} — ${win.nama} (${win.pct.toFixed(2)}%)</b> dengan tingkat kepastian <b>${winRule.label}</b>.</p></div>`;
+$('mthExample').innerHTML=h;
+})();
 function mthTryExample(){
 goView('diagnosa');
 setTimeout(()=>{
@@ -2634,59 +2726,127 @@ document.querySelectorAll('.gejala-item').forEach(el=>{
 const on=set.has(+el.dataset.idx);el.querySelector('input').checked=on;el.classList.toggle('checked',on);
 });
 refreshGejalaState();
-const box=document.querySelector('.preview-box');if(box)box.scrollIntoView({behavior:'smooth',block:'center'});
-toast('3 gejala studi kasus (G01, G06, G15) diterapkan — klik Proses Diagnosa untuk melihat langkah lengkapnya','info');
+$('gejalaGrid').scrollIntoView({behavior:'smooth',block:'center'});
+toast('3 gejala studi kasus (G01, G06, G15) dicentang — isi data pasien lalu tekan Proses Diagnosa','info');
 },180);
 }
-/* ================= RENDER SUMBER GEJALA & PRESET ================= */
-function renderSumber(){
-const sr=$('srcRefs');if(!sr)return;
-sr.innerHTML=RUJUKAN.map(r=>`<div class="term-card" style="--tc:${r.warna}">
-<h4><code>${r.kode}</code> ${esc(r.jenis)}</h4>
-<p style="color:var(--text);font-weight:600;margin-bottom:5px">${esc(r.judul)}</p>
-<p>${esc(r.pakai)}</p>
-</div>`).join('');
-const chk=v=>v?'<span class="lvl" style="background:rgba(16,185,129,.22);color:#6ee7b7">✓</span>':'<span style="color:var(--muted)">—</span>';
-$('srcGejala').innerHTML=`<thead><tr><th>Kode</th><th>Nama Gejala (Tabel 2)</th><th>PYK01<br>Aplastik</th><th>PYK02<br>Def. Besi</th><th>PYK03<br>Kronis</th><th>Keterangan Rule</th></tr></thead>
-<tbody>${GEJALA.map((g,i)=>{
-const s=SUMBER_GEJALA[i];
-return`<tr><td><button class="preset-chip" style="padding:3px 9px;font-family:Consolas,monospace" onclick="pickOne(${i})" title="Pilih gejala ini di formulir">${g.kode}</button></td>
-<td><b>${esc(g.nama)}</b></td>
-<td>${chk(DATA_RULE.PYK01[i])}</td>
-<td>${chk(DATA_RULE.PYK02[i])}</td>
-<td>${chk(DATA_RULE.PYK03[i])}</td>
-<td style="text-align:left;font-family:'Segoe UI',sans-serif;color:var(--muted)">${esc(s.why)}</td></tr>`;
-}).join('')}</tbody>`;
-$('srcPreset').innerHTML=Object.entries(PRESET_INFO).map(([k,p])=>`<div class="term-card" style="--tc:var(--purple)">
-<h4><code>${esc(p.ref)}</code> ${esc(p.nama)}</h4>
-<p>${esc(p.dasar)}</p>
-<div class="ex">${PRESETS[k].map(i=>GEJALA[i].kode).join(' · ')}</div>
-<p style="margin-top:8px;font-size:.78rem"><b style="color:var(--yellow)">Catatan:</b> ${esc(p.bukan)}</p>
-</div>`).join('');
-const sb=$('srcBayesRule');
-if(sb){
-sb.innerHTML=`<thead><tr><th>No</th><th>Nilai Bayes</th><th>Teorema Bayes</th><th>Keterangan Penggunaan</th></tr></thead>
-<tbody>${ATURAN_BAYES.map(a=>`<tr><td>${a.no}</td><td><b>${a.rentang}</b></td><td><span class="lvl" style="background:${a.color}26;color:${a.color}">${a.label}</span></td><td style="text-align:left;font-family:'Segoe UI',sans-serif;color:var(--muted)">Nilai posterior ${a.rentang} diklasifikasikan sebagai <b>${a.label}</b>.</td></tr>`).join('')}</tbody>`;
+function simBayes(){
+const p=+$('simPrior').value,l=+$('simLike').value,e=+$('simEvid').value;
+if(!p||!l||!e||p<=0||p>1||l<=0||l>1||e<=0)return uiAlert('Input Tidak Valid','Pastikan Prior & Likelihood di antara 0 dan 1, serta Evidence > 0.');
+const num=l*p;
+const post=num/e;
+const pct=post*100;
+const warn=post>1?'Perhatian: posterior > 100% karena Evidence P(X) lebih kecil dari pembilang P(X|H)·P(H). Pada perhitungan nyata, P(X) selalu ≥ pembilang.':'Nilai valid (≤ 100%). Ubah satu nilai di atas untuk melihat sensitivitasnya.';
+const out=$('simOut');out.classList.remove('hidden');
+out.innerHTML=`<div class="sim-line"><span class="k">Pembilang = P(X|H) × P(H)</span><span class="v">${l.toFixed(4)} × ${p.toFixed(4)} = ${num.toFixed(6)}</span></div>
+<div class="sim-line"><span class="k">Posterior = Pembilang / P(X)</span><span class="v" style="color:${post>1?'var(--red)':'var(--green)'}">${num.toFixed(6)} / ${e.toFixed(4)} = ${post.toFixed(4)} (${pct.toFixed(2)}%)</span></div>
+<div class="sim-line"><span class="k">Interpretasi Aturan Bayes (Tabel 4)</span><span class="v" style="color:var(--purple)">${getAturanBayes(post).label}</span></div>
+<p class="explanation" style="margin-top:8px">${warn}</p>`;
 }
+function toggleMthFaq(btn){
+const it=btn.parentElement,ans=btn.nextElementSibling;
+const open=it.classList.toggle('open');
+ans.style.maxHeight=open?ans.scrollHeight+'px':'0';
 }
-function exportSumberTxt(){
-const txt=`BASIS PENGETAHUAN & DATA RULE — JURNAL NAFTALI SULARDI, DKK.${NL}`+
-`=====================================================================${NL}${NL}`+
-`TABEL 1. PENYAKIT ANEMIA${NL}`+DIAGNOSA.map(d=>`${d.kode} — ${d.nama} (Prior: ${d.prior.toFixed(4)})`).join(NL)+`${NL}${NL}`+
-`TABEL 2 & 3. GEJALA ANEMIA & DATA RULE (PYK01 / PYK02 / PYK03)${NL}`+
-GEJALA.map((g,i)=>`${g.kode} ${g.nama.padEnd(36)} | PYK01:${DATA_RULE.PYK01[i]?'✓':'-'} | PYK02:${DATA_RULE.PYK02[i]?'✓':'-'} | PYK03:${DATA_RULE.PYK03[i]?'✓':'-'}`).join(NL)+`${NL}${NL}`+
-`TABEL 4. ATURAN BAYES${NL}`+
-ATURAN_BAYES.map(a=>`${a.no}. ${a.rentang.padEnd(10)} -> ${a.label}`).join(NL);
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
-a.download='Data_Rule_Jurnal_Naftali_Sulardi_SISPAK_ANEMIA.txt';a.click();
-toast('Lembar Rule & Rujukan .txt diunduh','success');
-}
-/* ================= INIT ================= */
-window.addEventListener('load',()=>{
-$('inTgl').value=todayISO();
-updateLandingStats();updatePreview();restoreDraft();renderMetode();renderSumber();
-setTimeout(()=>$('loading').classList.add('hide'),650);
+/* ================= INIT PANEL SUMBER GEJALA & PRESET ================= */
+function renderSumberTable(){
+const q=($('srcRuleSearch')?$('srcRuleSearch').value:'').toLowerCase();
+const flt=$('srcRuleFilter')?$('srcRuleFilter').value:'all';
+const filtered=GEJALA.map((g,i)=>({g,i,s:SUMBER_GEJALA[i]})).filter(({g,i,s})=>{
+const okQ=!q||g.kode.toLowerCase().includes(q)||g.nama.toLowerCase().includes(q)||s.rules.join(' ').toLowerCase().includes(q);
+let okF=true;
+if(flt==='PYK01')okF=DATA_RULE.PYK01[i]===1;
+else if(flt==='PYK02')okF=DATA_RULE.PYK02[i]===1;
+else if(flt==='PYK03')okF=DATA_RULE.PYK03[i]===1;
+else if(flt==='spesifik')okF=s.spesifik;
+return okQ&&okF;
 });
+const badgeCell=(ruleOn,val)=>{
+if(!ruleOn)return`<span class="lvl lvl-lo">— (${val.toFixed(2)})</span>`;
+if(val>=0.80)return`<span class="lvl lvl-hi">✓ ${val.toFixed(2)}</span>`;
+return`<span class="lvl lvl-md">✓ ${val.toFixed(2)}</span>`;
+};
+$('srcGejala').innerHTML=`<thead><tr><th>Kode</th><th>Nama Gejala (Tabel 2)</th><th>Tipe Bobot</th><th>PYK01<br><small style="font-weight:400;opacity:.85">Anemia Aplastik</small></th><th>PYK02<br><small style="font-weight:400;opacity:.85">Defisiensi Besi</small></th><th>PYK03<br><small style="font-weight:400;opacity:.85">Anemia Kronis</small></th><th>Keterangan Rule</th></tr></thead>
+<tbody>${filtered.length?filtered.map(({g,i,s})=>{
+const tag=s.spesifik
+?`<span class="rule-badge" style="background:rgba(16,185,129,.18);color:var(--green)">Spesifik (0.85)</span>`
+:`<span class="rule-badge" style="background:rgba(59,130,246,.16);color:var(--blue)">Bersama (0.75)</span>`;
+return`<tr><td><button class="preset-chip" style="padding:3px 9px" onclick="pickOne(${i})" title="Klik untuk memilih gejala ini">${g.kode}</button></td>
+<td><b>${g.nama}</b></td>
+<td>${tag}</td>
+<td>${badgeCell(DATA_RULE.PYK01[i],LIKELIHOOD.PYK01[i])}</td>
+<td>${badgeCell(DATA_RULE.PYK02[i],LIKELIHOOD.PYK02[i])}</td>
+<td>${badgeCell(DATA_RULE.PYK03[i],LIKELIHOOD.PYK03[i])}</td>
+<td style="text-align:left;font-family:'Segoe UI',sans-serif;font-size:.78rem;color:var(--muted)">${s.why}</td></tr>`;
+}).join(''):`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px">Tidak ada gejala yang cocok dengan filter.</td></tr>`}</tbody>
+<tfoot><tr><td colspan="3">Total Gejala Aktif (✓) per Penyakit</td><td>12 / 18 Gejala</td><td>10 / 18 Gejala</td><td>9 / 18 Gejala</td><td style="text-align:left;font-weight:500;color:var(--muted)">Non-rule (—) diberi bobot smoothing 0.05</td></tr></tfoot>`;
+}
+
+(function initSumber(){
+$('srcRefs').innerHTML=RUJUKAN.map(r=>`<div class="term-card" style="--tc:${r.warna}">
+<h4><code>${r.kode}</code> ${r.judul}</h4>
+<p>${r.pakai}</p>
+<div class="ex">Sumber: ${r.jenis}</div></div>`).join('');
+
+renderSumberTable();
+
+$('srcPreset').innerHTML=Object.entries(PRESET_INFO).map(([k,p])=>`<div class="term-card" style="--tc:var(--purple)">
+<h4><code>${PRESETS[k].map(i=>GEJALA[i].kode).join(' · ')}</code> ${p.nama}</h4>
+<p><b>Dasar rule:</b> ${p.dasar}</p>
+<p style="margin-top:6px;font-size:.8rem"><b>Catatan:</b> ${p.bukan}</p>
+<div class="ex">Acuan: ${p.ref} &nbsp;·&nbsp; <a href="#" onclick="applyPreset('${k}');return false;" style="color:var(--accent-soft);text-decoration:underline">Terapkan ke form</a></div></div>`).join('');
+
+$('srcBayesRule').innerHTML=`<thead><tr><th>No</th><th>Nilai Probabilitas Bayes</th><th>Keterangan / Tingkat Kepastian</th></tr></thead>
+<tbody>${ATURAN_BAYES.map(a=>`<tr><td>${a.no}</td><td><b>${a.rentang}</b></td><td><span class="pill" style="background:${a.color}">${a.label}</span></td></tr>`).join('')}</tbody>`;
+})();
+
+function exportRuleCSV(){
+const escC=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+const head=['Kode Gejala','Nama Gejala','Kelompok','Tipe Bobot','Rule PYK01 (Aplastik)','Bobot P(G|PYK01)','Rule PYK02 (Defisiensi Besi)','Bobot P(G|PYK02)','Rule PYK03 (Kronis)','Bobot P(G|PYK03)','Deskripsi Klinis'];
+const lines=[head.map(escC).join(',')];
+GEJALA.forEach((g,i)=>{
+const s=SUMBER_GEJALA[i];
+lines.push([
+g.kode,g.nama,g.grp,s.spesifik?'Spesifik (0.85)':'Bersama (0.75)',
+DATA_RULE.PYK01[i]?'Ya (✓)':'Tidak (—)',LIKELIHOOD.PYK01[i].toFixed(2),
+DATA_RULE.PYK02[i]?'Ya (✓)':'Tidak (—)',LIKELIHOOD.PYK02[i].toFixed(2),
+DATA_RULE.PYK03[i]?'Ya (✓)':'Tidak (—)',LIKELIHOOD.PYK03[i].toFixed(2),
+g.deskripsi
+].map(escC).join(','));
+});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join(CRLF)],{type:'text/csv;charset=utf-8'}));
+a.download=`tabel-rule-pembobotan-anemia-${todayISO()}.csv`;
+a.click();toast('Tabel Rule & Pembobotan (.csv) berhasil diunduh!','success');
+}
+
+function exportSumberTxt(){
+let txt=`=================================================================${NL}  TABEL RULE, PEMBOBOTAN & ATURAN BAYES — SISPAK ANEMIA${NL}  Rujukan: Jurnal Naftali Sulardi, dkk.${NL}=================================================================${NL}${NL}`;
+txt+=`A. DAFTAR PENYAKIT (TABEL 1) & PRIOR P(H)${NL}-----------------------------------------------------------------${NL}`;
+DIAGNOSA.forEach(d=>txt+=`[${d.kode}] ${d.nama} (Prior P(H) = ${d.prior.toFixed(4)})${NL}       ${d.kesimpulan}${NL}${NL}`);
+txt+=`B. SKEMA PEMBOBOTAN LIKELIHOOD P(G|H)${NL}-----------------------------------------------------------------${NL}`;
+txt+=`- 0.85 : Gejala spesifik / khas yang hanya aktif (✓) pada 1 jenis penyakit.${NL}`;
+txt+=`- 0.75 : Gejala umum / bersama yang aktif (✓) pada lebih dari 1 penyakit.${NL}`;
+txt+=`- 0.05 : Gejala non-rule (—) menggunakan Laplace smoothing agar perkalian tidak nol.${NL}${NL}`;
+txt+=`C. DAFTAR 18 GEJALA, DATA RULE & PEMBOBOTAN (TABEL 2 & 3)${NL}-----------------------------------------------------------------${NL}`;
+GEJALA.forEach((g,i)=>{
+const r1=DATA_RULE.PYK01[i]?'✓':'-';
+const r2=DATA_RULE.PYK02[i]?'✓':'-';
+const r3=DATA_RULE.PYK03[i]?'✓':'-';
+txt+=`${g.kode}  ${g.nama.padEnd(32)} | PYK01:${r1}(${LIKELIHOOD.PYK01[i].toFixed(2)})  PYK02:${r2}(${LIKELIHOOD.PYK02[i].toFixed(2)})  PYK03:${r3}(${LIKELIHOOD.PYK03[i].toFixed(2)})${NL}`;
+});
+txt+=`${NL}D. ATURAN BAYES (TABEL 4)${NL}-----------------------------------------------------------------${NL}`;
+ATURAN_BAYES.forEach(a=>txt+=`${a.no}. Rentang ${a.rentang.padEnd(10)} -> ${a.label}${NL}`);
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+a.download=`tabel-rule-pembobotan-anemia-${todayISO()}.txt`;
+a.click();toast('Lembar Rule & Pembobotan (.txt) diunduh','success');
+}
+/* ================= BOOT ================= */
+$('inTgl').value=todayISO();
+updatePreview();
+restoreDraft();
+window.addEventListener('load',()=>{setTimeout(()=>$('loading').classList.add('hide'),600);updateLandingStats()});
 </script>
 </body>
 </html>
